@@ -12,7 +12,7 @@
 </head>
 <body>
 <header>
-  <a class="brand" href="#atas">RUMAH MAROON</a>
+  <a class="brand" href="#atas">RUMAH MARROON</a>
   <nav><a href="#pesan">Pesan</a><a href="#profil">Profil</a><a href="#kontak">Kontak</a><a class="btn" href="#pesan">Pesan meja</a></nav>
 </header>
 
@@ -38,7 +38,7 @@
 
   <section id="profil" class="alt">
     <h2>Dari satu meja panjang</h2>
-    <p class="sub">Rumah Maroon dimulai dari satu mesin espresso dan meja kayu di Medan. Sekarang kami melayani pelanggan harian, rapat kecil, dan acara komunitas dengan cara yang sama: sabar dan apa adanya.</p>
+    <p class="sub">Rumah Marroon dimulai dari satu mesin espresso dan meja kayu di Medan. Sekarang kami melayani pelanggan harian, rapat kecil, dan acara komunitas dengan cara yang sama: sabar dan apa adanya.</p>
     <div class="stats">
       <div><b>2021</b><span>Mulai buka</span></div>
       <div><b>38</b><span>Acara komunitas</span></div>
@@ -61,7 +61,7 @@
     </div>
   </section>
 </main>
-<footer><span>© 2026 Rumah Maroon</span><span>Diseduh dengan sabar di Medan</span></footer>
+<footer><span>© 2026 Rumah Marroon</span><span>Diseduh dengan sabar di Medan</span></footer>
 
 <script>
 const WA='6281200000000',PPN=0.1;
@@ -156,7 +156,7 @@ $('#flow').innerHTML=`<div class="box" id="rb"><h3>Pesananmu sudah siap!</h3><p 
 <button class="btn" id="rs">Kirim penilaian</button><div class="msg err" id="rmg" role="status"></div></div></div>`;
 $('#rb').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const w=b.parentElement,v=+b.dataset.v;st.rate[w.dataset.k]=v;[...w.children].forEach((x,i)=>x.classList.toggle('on',i<v))};
 $('#rs').onclick=()=>{if(!st.rate.food||!st.rate.svc){$('#rmg').textContent='Beri bintang untuk kedua penilaian.';return}
-$('#rb').innerHTML=`<h3>Terima kasih!</h3><p>Penilaianmu (rasa ${st.rate.food}/5, pelayanan ${st.rate.svc}/5) sudah kami terima. Sampai jumpa di Rumah Maroon.</p><button class="btn" id="again">Pesan lagi</button>`;
+$('#rb').innerHTML=`<h3>Terima kasih!</h3><p>Penilaianmu (rasa ${st.rate.food}/5, pelayanan ${st.rate.svc}/5) sudah kami terima. Sampai jumpa di Rumah Marroon.</p><button class="btn" id="again">Pesan lagi</button>`;
 $('#again').onclick=()=>{st={step:1,res:null,cart:{},pay:'cash',paid:null,id:'',t0:0,rate:{food:0,svc:0}};draw()}}}
 draw();
 </script>
