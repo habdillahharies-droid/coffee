@@ -35,7 +35,7 @@ function build(b, r, toOwner) {
   const items = (Array.isArray(b.items) ? b.items : []).slice(0, 30).map((i) => ({ n: clean(i.n), q: num(i.q, 1, 99, 1) })).filter((i) => MENU[i.n]);
   if (!items.length) return null;
   const sub = items.reduce((s, i) => s + i.q * MENU[i.n], 0);
-  m += toOwner ? '' : `Terima kasih, ${r.n}! Pembayaranmu sudah kami terima.\n`;
+  m += toOwner ? '' : `Terima kasih, ${r.n}! ${/menunggu/.test(b.paid) ? 'Pesananmu sudah kami terima, silakan bayar di kasir.' : 'Pembayaranmu sudah kami terima.'}\n`;
   m += `\nNo. struk: ${clean(b.id, 20)}\nPembeli: ${r.n}\nNo. HP: ${r.w}\n${detail(r)}\n\n`;
   m += items.map((i) => `${i.q}x ${i.n} — ${rp(i.q * MENU[i.n])}`).join('\n');
   m += `\n\nSubtotal: ${rp(sub)}\nPajak 10%: ${rp(sub * PPN)}\n*Total: ${rp(sub * (1 + PPN))}*\nMetode bayar: ${clean(b.paid, 50)}\nWaktu: ${now}`;
@@ -69,6 +69,8 @@ module.exports = async (req, res) => {
   const rr = b.res || {}, cust = phone(rr.w);
   if (!cust || !clean(rr.n)) return res.status(400).json({ ok: false, error: 'Nama atau nomor HP tidak valid' });
   const r = { mode: rr.mode === 'adv' ? 'adv' : 'today', n: clean(rr.n, 40), w: '0' + cust.slice(2), table: rr.table, d: rr.d, days: rr.days, t: rr.t, dur: rr.dur, p: rr.p };
+  const { SUPABASE_URL: u, SUPABASE_ANON_KEY: k } = process.env;
+  if (u && k) try { (await (await fetch(u + '/rest/v1/menu?select=nama,harga&aktif=eq.true', { headers: { apikey: k, Authorization: 'Bearer ' + k } })).json()).forEach((x) => { MENU[x.nama] = x.harga; }); } catch (e) {}
   const mOwner = build(b, r, true), mCust = build(b, r, false);
   if (!mOwner) return res.status(400).json({ ok: false, error: 'Pesanan kosong' });
   try {
