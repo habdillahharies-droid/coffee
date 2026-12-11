@@ -68,3 +68,21 @@ input,select,textarea{width:100%;border:0;border-radius:12px;background:#3a3a3ac
 .og figure{margin:0;border:1px solid #d9a35a50;border-radius:14px;overflow:hidden;background:var(--panel)}
 .og figcaption{padding:8px 10px;font-size:14px;line-height:1.4}
 .og figcaption span{color:var(--gold-soft)}
+
+/* login & admin (demo) */
+.lg{min-height:calc(100svh - 70px);display:grid;place-items:center;padding:40px 5vw}
+.lg .box{width:100%;max-width:440px}
+.adm{padding:24px 5vw 60px}
+.astats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:20px}
+.astats .box{max-width:none;padding:22px}
+.astats b{font:500 38px/1.1 var(--serif);display:block;margin-top:6px}
+.box.wide{max-width:none;margin-bottom:20px}
+.sc{overflow-x:auto}
+.atbl{width:100%;border-collapse:collapse;min-width:680px;font-size:15px}
+.atbl th,.atbl td{text-align:left;padding:10px 10px;border-bottom:1px solid #d9a35a30;vertical-align:top}
+.atbl th{color:var(--gold-soft);font-weight:500}
+.atbl .r{text-align:right}
+.atbl .btn{padding:7px 16px;font-size:14px}
+.bdg{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px}
+.bdg.wait{background:#d9a35a30;color:var(--gold-soft)}
+.bdg.ok{background:#9fd6a828;color:var(--ok)}

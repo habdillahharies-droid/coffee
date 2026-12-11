@@ -140,7 +140,7 @@ if(!ok){m.textContent=txt;return}
 m.className='msg';m.textContent='Memproses pembayaran…';$('#pb').disabled=true;
 if(DB){DB.rpc('buat_pesanan',{p:{res:st.res,metode:txt,items:Object.entries(st.cart).map(([n,q])=>({n,q}))}}).then(({data,error})=>{if(error){m.className='msg err';m.textContent='Pesanan gagal: '+error.message;$('#pb').disabled=false;return}
 st.dbid=data;st.paid=txt+' (menunggu konfirmasi kasir)';st.id='RM-'+data.slice(0,6).toUpperCase();st.at=Date.now();st.max=4;sendWA('pesanan','wa2');st.step=4;localStorage.rm=JSON.stringify(st);go(4)});return}
-setTimeout(()=>{st.paid=txt;st.id='RM-'+Date.now().toString().slice(-6);st.t0=st.at=Date.now();st.to=setTimeout(()=>{st.done=true;st.max=5;renderSteps()},DUR*1000);sendWA('pesanan','wa2');go(4)},1600)}}
+setTimeout(()=>{st.paid=txt;st.id='RM-'+Date.now().toString().slice(-6);st.t0=st.at=Date.now();st.lid=st.id;{const r=st.res;LS.add({id:st.id,nama:r.n,hp:r.w,info:r.mode==='today'?'Meja '+padz(r.table):tgl(r.d)+' '+r.t+', '+r.p+' orang, '+r.days+' hari',items:Object.entries(st.cart).map(([n,q])=>({n,q,p:ITEMS.find(i=>i.n===n).p*1000})),total:Math.round(total()*1000),metode:txt,status:'diproses',dibuat:Date.now()})}sendWA('pesanan','wa2');go(4)},1600)}}
 const DUR=60;
 const photo=n=>IMG[n]?`gambar/${IMG[n]}.jpg`:'';
 const orderPhotos=()=>`<div class="ordp"><b>Menu yang kamu pesan</b><div class="og">${Object.entries(st.cart).map(([n,q])=>`<figure><div class="ph">${IMG[n]?`<img src="${photo(n)}" alt="${esc(n)}">`:LEAF}</div><figcaption>${esc(n)} <span>×${q}</span></figcaption></figure>`).join('')}</div></div>`;
@@ -151,6 +151,10 @@ $('#flow').innerHTML=`<div class="pwrap"><div class="box"><h3 id="ph">Pesanan se
 const finish=()=>{$('#ph').textContent='Pesanan sudah selesai';$('#ck').textContent='0:00';$('#pg').style.width='100%';[...$('#sg').children].forEach(li=>li.className='ok');
 $('#pgo').innerHTML='<div class="msg" style="margin:6px 0 14px">Pesananmu siap diantar. Selamat menikmati!</div><button class="btn" id="rt">Beri penilaian →</button>';$('#rt').onclick=()=>go(5);$('#rc').innerHTML=receipt()+orderPhotos()};
 if(st.done){finish();return}
+if(st.lid){$('#ck').hidden=true;const cek=()=>{if(!$('#ck')){clearInterval(timer);return}const o=LS.get(st.lid);if(!o)return;
+if(o.status==='selesai'){clearInterval(timer);st.done=true;st.max=5;renderSteps();finish();return}
+$('#ph').textContent='Pesanan sedang diproses';[...$('#sg').children].forEach((li,i)=>li.className=i<1?'ok':i===1?'on':'');$('#pg').style.width='50%';
+$('#rc').innerHTML='<div class="struk wait">Menunggu admin menyetujui pesananmu selesai.</div>'+orderPhotos()};cek();timer=setInterval(cek,1500);return}
 if(st.dbid){$('#ck').hidden=true;const L={baru:'Pesanan diterima',disiapkan:'Sedang disiapkan',siap:'Siap disajikan',selesai:'Selesai',batal:'Pesanan dibatalkan'};
 const cek=async()=>{if(!$('#ck')){clearInterval(timer);return}const {data}=await DB.rpc('cek_pesanan',{p_id:st.dbid});if(!data||!$('#ck'))return;
 const k=['baru','disiapkan','siap'].indexOf(data.status);$('#ph').textContent=L[data.status];[...$('#sg').children].forEach((li,i)=>li.className=i<k?'ok':i===k?'on':'');$('#pg').style.width=(Math.max(k,0)*50)+'%';
