@@ -1,27 +1,19 @@
-# Mengaktifkan database Rumah Maroon
+# Mengaktifkan database Rumah Maroon (hanya admin)
 1. Buat proyek di supabase.com, jalankan seluruh `supabase.sql` di SQL Editor.
-2. Authentication: matikan pendaftaran publik, buat user admin dan kasir, lalu isi tabel profil (contoh di akhir SQL).
-3. Isi `SB_URL` dan `SB_KEY` (anon) di `config.js`.
-4. Di Vercel tambahkan variabel di `.env.example`, lalu deploy.
-Tanpa config.js terisi, situs berjalan dalam mode DEMO seperti sebelumnya.
+2. Authentication > Users: buat satu pengguna admin (centang Auto Confirm), lalu jalankan di SQL Editor:
+   `insert into profil(id,nama,peran) select id,'Admin','admin' from auth.users where email='EMAIL_ADMIN';`
+3. Isi `SB_URL` dan `SB_KEY` (kunci publishable) di `config.js`.
+4. Deploy ke Vercel (project bernama `maroon-coffee` agar cocok dengan barcode).
+Tanpa `config.js` terisi, situs berjalan dalam mode DEMO (pesanan selesai otomatis) dan halaman admin tidak aktif.
 
-## Uji
-- Pesan di `/` , cek muncul di `/staf.html` tanpa refresh.
-- Dapur: siapkan lalu siap. Kasir: terima pembayaran, selesaikan.
-- Akun kasir tidak melihat tab admin.
-
-## Belum dibuat
-Login/daftar pelanggan, halaman pengaturan, pembuatan akun dari dashboard, kelola meja, upload foto menu, payment gateway, suara notifikasi, kustomisasi menu dan catatan pesanan.
-
-## Login admin (mode demo)
-- Situs dibuka seperti biasa tanpa login. Pelanggan langsung memesan di `index.html`.
-- Di header ada ikon admin. Jika ditekan, diarahkan ke `login.html` dan diminta login admin (`admin` / `admin123`, diatur di `login.js`).
-- Setelah login masuk ke `admin.html`: uang masuk, uang menunggu, data pesanan, tombol *Setujui selesai*, dan daftar pelanggan.
-- Setelah pelanggan membayar, pesanan berstatus *Diproses* dan menunggu admin. Begitu admin menyetujui, halaman pelanggan otomatis menampilkan pesanan selesai.
-- Data demo disimpan di `localStorage` browser yang sama (`demo-store.js`), jadi tidak tersambung antar perangkat.
-- Jika `config.js` sudah diisi (Supabase aktif), ikon admin mengarah ke login lalu `staf.html` yang memakai login Supabase sungguhan.
-- Login demo hanya pembatas tampilan, bukan keamanan. Untuk produksi pakai Supabase Auth.
+## Admin
+- Pelanggan memesan di `/` tanpa login. Ikon perisai di header membuka `admin.html`.
+- Login admin memakai email dan kata sandi dari Supabase. Hanya akun berperan `admin` yang bisa masuk.
+- Tab **Antrean**: terima pembayaran, mulai siapkan, siap disajikan, selesaikan pesanan. Pesanan baru muncul realtime tanpa refresh.
+- Tab **Ringkasan**, **Pesanan**, **Reservasi**, **Menu** (tambah, ubah harga, aktif/nonaktif).
 
 ## Barcode
-- Barcode kafe (file `gambar/barcode-cafe.png`, dari `barcode-cafe.pdf`) tampil di `qr.html` (ada tombol *Barcode* di dashboard admin). Isinya mengarah ke `maroon-coffee.vercel.app`.
-- Tombol *Unduh gambar* untuk PNG, *Cetak* untuk ditempel di meja. Pastikan project di Vercel memakai nama `maroon-coffee` agar alamatnya cocok.
+- Barcode kafe (`gambar/barcode-cafe.png`) tampil di `qr.html` (tombol *Barcode* di halaman admin). Isinya mengarah ke `maroon-coffee.vercel.app`.
+
+## Belum dibuat
+Login/daftar pelanggan, kelola meja, upload foto menu, payment gateway, suara notifikasi.

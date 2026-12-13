@@ -1,27 +1,33 @@
-// admin.js — dashboard admin MODE DEMO: baca pesanan dari demo-store.js, setujui selesai, lihat uang masuk dan data pelanggan.
-const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
-let flt='semua';
-const wkt=t=>new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-const bdg=s=>s==='selesai'?'<span class="bdg ok">Selesai</span>':'<span class="bdg wait">Diproses</span>';
-const its=o=>o.items.map(i=>esc(i.q)+'× '+esc(i.n)).join('<br>');
-function draw(){
- const all=LS.all().sort((a,b)=>b.dibuat-a.dibuat);
- let masuk=0,tunda=0;all.forEach(o=>o.status==='selesai'?masuk+=o.total:tunda+=o.total);
- const proses=all.filter(o=>o.status!=='selesai').length,list=all.filter(o=>flt==='semua'||o.status===flt);
- const cu={};all.forEach(o=>{const k=(o.nama+'|'+o.hp).toLowerCase(),c=cu[k]=cu[k]||{nama:o.nama,hp:o.hp,n:0,w:0,sum:0};c.n++;o.status==='selesai'?c.sum+=o.total:c.w++});
- const f=[['semua','Semua'],['diproses','Diproses'],['selesai','Selesai']];
- $('#v').innerHTML=
- `<div class="astats"><div class="box"><span class="note">Uang masuk (pesanan selesai)</span><b>${rp(masuk)}</b></div>
- <div class="box"><span class="note">Uang menunggu (masih diproses)</span><b>${rp(tunda)}</b></div>
- <div class="box"><span class="note">Pesanan diproses</span><b>${proses} <small style="font-size:18px;color:var(--muted)">dari ${all.length}</small></b></div></div>
- <div class="box wide"><h3>Data pesanan</h3><div class="tabs" id="ft">${f.map(([k,t])=>`<button class="tab" type="button" data-f="${k}" aria-pressed="${flt===k}">${t}</button>`).join('')}</div>
- ${list.length?`<div class="sc"><table class="atbl"><thead><tr><th>No.</th><th>Pelanggan</th><th>Pesanan</th><th>Waktu</th><th class="r">Total</th><th>Status</th><th></th></tr></thead><tbody>${list.map(o=>`<tr><td>${esc(o.id)}</td><td>${esc(o.nama)}<br><span class="note">${esc(o.hp)} · ${esc(o.info)}</span></td><td>${its(o)}</td><td>${wkt(o.dibuat)}</td><td class="r">${rp(o.total)}</td><td>${bdg(o.status)}</td><td>${o.status==='selesai'?'':`<button class="btn" type="button" data-ok="${esc(o.id)}">Setujui selesai</button>`}</td></tr>`).join('')}</tbody></table></div>`
- :'<p class="note">'+(all.length?'Tidak ada pesanan dengan status ini.':'Belum ada pesanan. Pesanan dari pelanggan akan muncul di sini.')+'</p>'}</div>
- <div class="box wide"><h3>Daftar pelanggan</h3>${Object.keys(cu).length?`<div class="sc"><table class="atbl"><thead><tr><th>Nama</th><th>Nomor HP</th><th class="r">Pesanan</th><th class="r">Diproses</th><th class="r">Sudah selesai (Rp)</th></tr></thead><tbody>${Object.values(cu).map(c=>`<tr><td>${esc(c.nama)}</td><td>${esc(c.hp)}</td><td class="r">${c.n}</td><td class="r">${c.w}</td><td class="r">${rp(c.sum)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note">Belum ada data pelanggan.</p>'}</div>`;
-}
-$('#v').onclick=e=>{const f=e.target.closest('[data-f]'),k=e.target.closest('[data-ok]');
- if(f){flt=f.dataset.f;draw()}
- if(k&&confirm('Tandai pesanan '+k.dataset.ok+' sudah selesai?')){LS.set(k.dataset.ok,'selesai');draw()}};
-$('#out').onclick=AUTH.out;
-addEventListener('storage',draw);setInterval(()=>{if(!document.hidden)draw()},4000);
-draw();
+const $=s=>document.querySelector(s),esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),rp=n=>'Rp'+Number(n).toLocaleString('id-ID');
+let me,tab,O=[],M=[],P=[],ch;
+const box=h=>`<div class="box">${h}</div>`,tbl=r=>box('<table>'+r.map(x=>'<tr><td>'+x.join('</td><td>')+'</td></tr>').join('')+'</table>');
+const btn=(a,id,t)=>`<button class="btn" data-a="${a}" data-id="${id}">${t}</button>`;
+const hari=d=>new Date(d).toDateString()===new Date().toDateString();
+const info=o=>{const r=o.reservasi||{};return r.mode==='today'?'Meja '+esc(r.table):`${esc(r.d)} ${esc(r.t)}, ${esc(r.p)} orang, ${esc(r.days)} hari`};
+const items=o=>o.items.map(i=>`${esc(i.q)}× ${esc(i.n)}`).join('<br>');
+const tiket=(o,b)=>box(`<h3>#${o.no} · ${info(o)}</h3><p>${esc(o.nama)} · ${new Date(o.dibuat).toLocaleTimeString('id-ID')}<br>${items(o)}</p><p><b>${rp(o.total)}</b> · ${esc(o.metode)} · bayar: ${o.bayar} · proses: ${o.status}</p>${b}`);
+const live=()=>O.filter(o=>!['selesai','batal'].includes(o.status));
+const sum=a=>a.filter(o=>o.bayar==='lunas'&&o.status!=='batal').reduce((s,o)=>s+o.total,0);
+const V={
+Antrean:()=>{const h=O.filter(o=>hari(o.dibuat));return box(`Pesanan hari ini: <b>${h.length}</b> · Omzet: <b>${rp(sum(h))}</b> · Sedang aktif: <b>${live().length}</b>`)+(live().map(o=>tiket(o,(o.bayar==='belum'?btn('lunas',o.id,'Terima pembayaran')+btn('batal',o.id,'Batalkan'):'')+(o.status==='baru'?btn('disiapkan',o.id,'Mulai siapkan'):'')+(o.status==='disiapkan'?btn('siap',o.id,'Siap disajikan'):'')+(o.status==='siap'&&o.bayar==='lunas'?btn('selesai',o.id,'Selesaikan pesanan'):''))).join('')||box('Belum ada pesanan aktif.'))},
+Ringkasan:()=>box([['Hari ini',1],['7 hari',7],['30 hari',30]].map(([t,d])=>{const a=O.filter(o=>d===1?hari(o.dibuat):Date.now()-new Date(o.dibuat)<d*864e5);return `<p>${t}: <b>${a.length}</b> pesanan · omzet <b>${rp(sum(a))}</b></p>`}).join('')),
+Pesanan:()=>tbl(O.map(o=>['#'+o.no,new Date(o.dibuat).toLocaleString('id-ID'),esc(o.nama)+'<br>'+esc(o.hp),items(o),rp(o.total),o.bayar+' / '+o.status,esc(P.find(p=>p.id===o.kasir)?.nama||'')])),
+Reservasi:()=>tbl(O.filter(o=>o.reservasi?.mode==='adv').map(o=>[esc(o.nama),esc(o.hp),info(o),o.status])),
+Menu:()=>btn('baru','','Tambah menu')+tbl(M.map(m=>[esc(m.nama),m.kategori,rp(m.harga*1000),m.aktif?'Tersedia':'Nonaktif',btn('harga',m.id,'Ubah harga')+btn('aktif',m.id,m.aktif?'Nonaktifkan':'Aktifkan')]))};
+const draw=()=>{const t=Object.keys(V);tab=tab||t[0];$('#tabs').innerHTML=t.map(x=>`<button class="tab" data-t="${x}" aria-pressed="${x===tab}">${x}</button>`).join('');$('#v').innerHTML=V[tab]()};
+async function load(){const r=await Promise.all([DB.from('pesanan').select('*').gte('dibuat',new Date(Date.now()-30*864e5).toISOString()).order('no',{ascending:false}),DB.from('menu').select('*').order('id'),DB.from('profil').select('*')]);
+const e=r.find(x=>x.error);if(e)return alert(e.error.message);[O,M,P]=r.map(x=>x.data);draw()}
+function login(msg=''){$('#tabs').innerHTML='';$('#out').hidden=true;$('#v').innerHTML=`<form class="box pd" id="f"><h3>Masuk admin</h3><label>Email<input name="e" type="email" required></label><label>Kata sandi<input name="p" type="password" required></label><button class="btn">Masuk</button><div class="msg err">${esc(msg)}</div></form>`;
+$('#f').onsubmit=async ev=>{ev.preventDefault();const E=ev.target.elements,{error}=await DB.auth.signInWithPassword({email:E.e.value,password:E.p.value});error?login('Email atau kata sandi salah.'):start()}}
+async function start(){const {data:{user}}=await DB.auth.getUser();if(!user)return login();
+const {data}=await DB.from('profil').select('*').eq('id',user.id).maybeSingle();if(!data?.aktif||data.peran!=='admin'){await DB.auth.signOut();return login('Akun ini bukan admin.')}
+me=data;$('#out').hidden=false;await load();ch=ch||DB.channel('p').on('postgres_changes',{event:'*',schema:'public',table:'pesanan'},load).subscribe();}
+$('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;draw()}};
+$('#out').onclick=async()=>{await DB.auth.signOut();location.reload()};
+$('#v').onclick=async e=>{const {a,id}=e.target.dataset;if(!a)return;let q;const m=M.find(x=>x.id==id);
+if(a==='baru'){const nama=(prompt('Nama menu')||'').replace(/[&<>"']/g,'').trim(),harga=parseInt(prompt('Harga dalam ribuan, mis. 25')),kategori=prompt('Kategori: Kopi / Non-kopi / Makanan','Kopi');if(!nama||!(harga>0))return;q=DB.from('menu').insert({nama,harga,kategori})}
+else if(a==='harga'){const harga=parseInt(prompt('Harga baru (ribuan)',m.harga));if(!(harga>0))return;q=DB.from('menu').update({harga}).eq('id',id)}
+else if(a==='aktif')q=DB.from('menu').update({aktif:!m.aktif}).eq('id',id);
+else{if(a==='batal'&&!confirm('Batalkan pesanan ini?'))return;if(a==='lunas'&&!confirm('Pembayaran sudah diterima?'))return;q=DB.rpc('aksi',{p_id:id,a})}
+const {error}=await q;if(error)alert(error.message);load()};
+DB?start():$('#v').innerHTML=box('Supabase belum diatur. Isi config.js (lihat PANDUAN.md).');
