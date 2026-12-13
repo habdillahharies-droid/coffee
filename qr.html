@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="app.css">
-<style>.qrw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:start;max-width:900px}.qrw canvas{width:300px;max-width:100%;height:auto;border-radius:14px;background:#fff}@media (max-width:760px){.qrw{grid-template-columns:1fr}}@media print{header,.noprint{display:none}body{background:#fff}.lg{padding:0}.qrw{display:block}.qrw canvas{width:100%;max-width:420px}}</style>
+<style>.qrw{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:center;max-width:900px}.qrc{background:#fff;color:#2a1015;border-radius:16px;padding:20px 20px 16px;text-align:center;width:340px;max-width:100%}.qrc img{width:100%;height:auto;display:block;image-rendering:pixelated}.qrc b{display:block;font:600 26px/1.2 "Cormorant Garamond",Georgia,serif;color:#6e1423;margin-top:8px}.qrc span{font-size:15px;color:#6b5a5e}@media (max-width:760px){.qrw{grid-template-columns:1fr}.qrc{margin:0 auto}}@media print{header,.noprint{display:none}body{background:#fff}.lg{padding:0}.qrw{display:block}.qrc{width:100%;max-width:420px;border-radius:0}}</style>
 </head>
 <body>
 <header><a class="brand" href="index.html">RUMAH MAROON</a><a class="btn ghost noprint" href="admin.html">Kembali</a></header>
@@ -17,17 +17,15 @@
   <div class="qrw">
     <div class="box noprint" style="max-width:none">
       <h3>Barcode Rumah Maroon</h3>
-      <p class="note" style="margin:0 0 16px">Pelanggan memindai kode ini dengan kamera HP untuk membuka situs dan memesan.</p>
+      <p class="note" style="margin:0 0 16px">Pelanggan memindai kode ini dengan kamera HP untuk membuka situs dan memesan. Kode ini mengarah ke <b>maroon-coffee.vercel.app</b>.</p>
       <div class="pd">
-        <label>Alamat yang dibuka saat dipindai<input id="u" inputmode="url" autocapitalize="none" placeholder="https://situsmu.vercel.app/"></label>
-        <div class="row"><button class="btn" id="dl" type="button">Unduh gambar</button><button class="btn ghost" id="pr" type="button">Cetak</button></div>
-        <div class="msg err" id="m" role="status"></div>
+        <a class="btn" href="gambar/barcode-cafe.png" download="barcode-rumah-maroon.png">Unduh gambar</a>
+        <button class="btn ghost" id="pr" type="button">Cetak</button>
       </div>
     </div>
-    <canvas id="c" width="300" height="370" aria-label="Kode QR maroon Rumah Maroon" role="img"></canvas>
+    <div class="qrc"><img src="gambar/barcode-cafe.png" width="900" height="900" alt="Kode QR Rumah Maroon menuju maroon-coffee.vercel.app"><b>RUMAH MAROON</b><span>Pindai untuk memesan</span></div>
   </div>
 </main>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
-<script src="qr.js"></script>
+<script>document.getElementById('pr').onclick=()=>print()</script>
 </body>
 </html>

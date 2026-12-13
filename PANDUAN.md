@@ -22,6 +22,6 @@ Login/daftar pelanggan, halaman pengaturan, pembuatan akun dari dashboard, kelol
 - Jika `config.js` sudah diisi (Supabase aktif), ikon admin mengarah ke login lalu `staf.html` yang memakai login Supabase sungguhan.
 - Login demo hanya pembatas tampilan, bukan keamanan. Untuk produksi pakai Supabase Auth.
 
-## Barcode (QR) maroon
-- Buka `qr.html` (ada tombol *Barcode* di dashboard admin). Setelah situs di-deploy, alamatnya terisi otomatis ke halaman login situsmu.
-- Tekan *Unduh gambar* untuk PNG, atau *Cetak* untuk ditempel di meja. Uji dulu dengan kamera HP sebelum dicetak banyak.
+## Barcode
+- Barcode kafe (file `gambar/barcode-cafe.png`, dari `barcode-cafe.pdf`) tampil di `qr.html` (ada tombol *Barcode* di dashboard admin). Isinya mengarah ke `maroon-coffee.vercel.app`.
+- Tombol *Unduh gambar* untuk PNG, *Cetak* untuk ditempel di meja. Pastikan project di Vercel memakai nama `maroon-coffee` agar alamatnya cocok.

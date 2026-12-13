@@ -17,7 +17,7 @@ Setelah deploy, buka alamat `.vercel.app` yang diberikan. Folder `api/wa.js` oto
 - Situs terbuka seperti biasa tanpa login. Pelanggan langsung memesan.
 - Ikon perisai di header = login admin. Username `admin`, kata sandi `admin123` (ganti di `login.js`).
 - Dashboard admin: uang masuk, uang menunggu, data pesanan, tombol **Setujui selesai**, dan daftar pelanggan.
-- Halaman `qr.html` membuat kode QR maroon yang mengarah ke situsmu (isi otomatis setelah di-deploy).
+- Halaman `qr.html` menampilkan barcode kafe milikmu (`gambar/barcode-cafe.png`) yang mengarah ke `maroon-coffee.vercel.app`. Beri nama project di Vercel `maroon-coffee` agar cocok.
 
 ## 4. Opsional
 - **Supabase** (data tersimpan di database, bukan di browser): isi `config.js` dan jalankan `supabase.sql`. Lihat `PANDUAN.md`.
