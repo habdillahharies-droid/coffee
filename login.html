@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Masuk · Rumah Maroon</title>
+<title>Login Admin · Rumah Maroon</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Jost:wght@400;500&display=swap" rel="stylesheet">
@@ -11,18 +11,18 @@
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header><a class="brand" href="login.html">RUMAH MAROON</a></header>
+<header><a class="brand" href="index.html">RUMAH MAROON</a></header>
 <main class="lg">
   <form class="box" id="lf" novalidate>
-    <h3>Masuk</h3>
-    <p class="note" style="margin:0 0 16px">Masuk sebagai pelanggan untuk memesan, atau sebagai admin untuk mengelola pesanan.</p>
+    <h3>Login admin</h3>
+    <p class="note" style="margin:0 0 16px">Halaman ini khusus admin untuk mengelola pesanan. Pelanggan tidak perlu login.</p>
     <div class="pd">
       <label>Username<input name="u" autocomplete="username" autocapitalize="none" required></label>
       <label>Kata sandi<input name="p" type="password" autocomplete="current-password" required></label>
       <button class="btn" type="submit">Masuk</button>
       <div class="msg err" id="lm" role="alert"></div>
     </div>
-    <div class="info" style="margin-top:14px">Akun contoh:<br>Pelanggan: <b>pelanggan</b> / <b>pelanggan123</b><br>Admin: <b>admin</b> / <b>admin123</b></div>
+    <a class="btn ghost" href="index.html" style="margin-top:14px;display:block;text-align:center">Kembali ke beranda</a>
   </form>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>

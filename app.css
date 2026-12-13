@@ -86,3 +86,6 @@ input,select,textarea{width:100%;border:0;border-radius:12px;background:#3a3a3ac
 .bdg{display:inline-block;border-radius:999px;padding:2px 12px;font-size:13px}
 .bdg.wait{background:#d9a35a30;color:var(--gold-soft)}
 .bdg.ok{background:#9fd6a828;color:var(--ok)}
+
+.adm-ico{display:inline-grid;place-items:center;width:40px;height:40px;border-radius:50%;border:1px solid #d9a35a60;color:var(--gold-soft);flex:none}
+.adm-ico:hover{background:#d9a35a20}

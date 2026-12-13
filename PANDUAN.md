@@ -13,10 +13,15 @@ Tanpa config.js terisi, situs berjalan dalam mode DEMO seperti sebelumnya.
 ## Belum dibuat
 Login/daftar pelanggan, halaman pengaturan, pembuatan akun dari dashboard, kelola meja, upload foto menu, payment gateway, suara notifikasi, kustomisasi menu dan catatan pesanan.
 
-## Login (mode demo)
-- Halaman pertama sekarang `login.html`. Akun contoh: `pelanggan` / `pelanggan123` dan `admin` / `admin123` (diatur di `login.js`).
-- Pelanggan masuk ke `index.html` (alur pesan seperti biasa). Setelah bayar, pesanan berstatus *Diproses* dan menunggu admin.
-- Admin masuk ke `admin.html`: uang masuk, uang menunggu, data pesanan, tombol *Setujui selesai*, dan daftar pelanggan. Setelah disetujui, halaman pelanggan otomatis menampilkan pesanan selesai.
+## Login admin (mode demo)
+- Situs dibuka seperti biasa tanpa login. Pelanggan langsung memesan di `index.html`.
+- Di header ada ikon admin. Jika ditekan, diarahkan ke `login.html` dan diminta login admin (`admin` / `admin123`, diatur di `login.js`).
+- Setelah login masuk ke `admin.html`: uang masuk, uang menunggu, data pesanan, tombol *Setujui selesai*, dan daftar pelanggan.
+- Setelah pelanggan membayar, pesanan berstatus *Diproses* dan menunggu admin. Begitu admin menyetujui, halaman pelanggan otomatis menampilkan pesanan selesai.
 - Data demo disimpan di `localStorage` browser yang sama (`demo-store.js`), jadi tidak tersambung antar perangkat.
-- Jika `config.js` sudah diisi (Supabase aktif), tombol admin mengarah ke `staf.html` yang memakai login Supabase sungguhan.
+- Jika `config.js` sudah diisi (Supabase aktif), ikon admin mengarah ke login lalu `staf.html` yang memakai login Supabase sungguhan.
 - Login demo hanya pembatas tampilan, bukan keamanan. Untuk produksi pakai Supabase Auth.
+
+## Barcode (QR) maroon
+- Buka `qr.html` (ada tombol *Barcode* di dashboard admin). Setelah situs di-deploy, alamatnya terisi otomatis ke halaman login situsmu.
+- Tekan *Unduh gambar* untuk PNG, atau *Cetak* untuk ditempel di meja. Uji dulu dengan kamera HP sebelum dicetak banyak.

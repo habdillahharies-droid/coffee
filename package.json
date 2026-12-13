@@ -1,0 +1,10 @@
+{
+  "name": "rumah-maroon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Situs pemesanan Rumah Maroon (statis) + fungsi WhatsApp di folder api/",
+  "scripts": {
+    "dev": "npx --yes serve . -l 5500",
+    "dev:vercel": "npx --yes vercel dev"
+  }
+}
