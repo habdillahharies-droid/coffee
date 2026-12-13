@@ -19,10 +19,10 @@ Menu:()=>btn('baru','','Tambah menu')+tbl(M.map(m=>[esc(m.nama),m.kategori,rp(m.
 const draw=()=>{const t=Object.keys(V);tab=tab||t[0];$('#tabs').innerHTML=t.map(x=>`<button class="tab" data-t="${x}" aria-pressed="${x===tab}">${x}</button>`).join('');$('#v').innerHTML=V[tab]()};
 async function load(){const r=await Promise.all([DB.from('pesanan').select('*').gte('dibuat',new Date(Date.now()-30*864e5).toISOString()).order('no',{ascending:false}),DB.from('menu').select('*').order('id'),DB.from('profil').select('*')]);
 const e=r.find(x=>x.error);if(e)return alert(e.error.message);[O,M,P]=r.map(x=>x.data);draw()}
-function login(msg=''){$('#tabs').innerHTML='';$('#out').hidden=true;$('#v').innerHTML=`<form class="box pd" id="f"><h3>Masuk admin</h3><label>Username<input name="e" autocomplete="username" autocapitalize="none" required></label><label>Kata sandi<input name="p" type="password" required></label><button class="btn">Masuk</button><div class="msg err">${esc(msg)}</div></form>`;
+function login(msg=''){$('#tabs').innerHTML='';$('#out').hidden=true;$('#v').innerHTML=`<form class="box pd" id="f"><h3>Masuk </h3><label>Username<input name="e" autocomplete="username" autocapitalize="none" required></label><label>Kata sandi<input name="p" type="password" required></label><button class="btn">Masuk</button><div class="msg err">${esc(msg)}</div></form>`;
 $('#f').onsubmit=async ev=>{ev.preventDefault();const E=ev.target.elements,{error}=await DB.auth.signInWithPassword({email:uname(E.e.value),password:E.p.value});error?login('Username atau kata sandi salah.'):start()}}
 async function start(){const {data:{user}}=await DB.auth.getUser();if(!user)return login();
-const {data}=await DB.from('profil').select('*').eq('id',user.id).maybeSingle();if(!data?.aktif||data.peran!=='admin'){await DB.auth.signOut();return login('Akun ini bukan admin.')}
+const {data}=await DB.from('profil').select('*').eq('id',user.id).maybeSingle();if(!data?.aktif||data.peran!==''){await DB.auth.signOut();return login('Akun ini bukan .')}
 me=data;$('#out').hidden=false;await load();ch=ch||DB.channel('p').on('postgres_changes',{event:'*',schema:'public',table:'pesanan'},load).subscribe();}
 $('#tabs').onclick=e=>{const t=e.target.dataset.t;if(t){tab=t;draw()}};
 $('#out').onclick=async()=>{await DB.auth.signOut();location.reload()};
