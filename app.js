@@ -35,89 +35,9 @@ $('#steps').onclick=e=>{const b=e.target.closest('[data-s]');if(b)nav(+b.dataset
 const SLOTS=['08.00','10.00','12.00','14.00','16.00','18.00','20.00'],MAXDAYS=30,LASTSLOT='20.00';
 const iso=d=>{const t=new Date(d);t.setMinutes(t.getMinutes()-t.getTimezoneOffset());return t.toISOString().slice(0,10)};
 const tgl=d=>new Date(d+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-const TABLES=30,MAXPAX=20,MAXRES=10,CLOSE=22;
+const TABLES=12,MAXPAX=20,MAXRES=10,CLOSE=22;
 const addD=(d,n)=>{const t=new Date(d+'T00:00');t.setDate(t.getDate()+n);return iso(t)};
 const padz=n=>String(n).padStart(2,'0');
-
-// ==========================================
-// STATUS MEJA DARI SUPABASE
-// ==========================================
-let mejaStatus = {};
-let mejaChannel = null;
-
-async function muatMeja() {
-    if (!DB) return;
-
-    const { data, error } = await DB
-        .from('meja')
-        .select('nomor,status');
-
-    if (error) {
-        console.error('Gagal mengambil status meja:', error);
-        return;
-    }
-
-    mejaStatus = {};
-    (data || []).forEach(m => {
-        mejaStatus[m.nomor] = m.status;
-    });
-
-    gambarMeja();
-}
-
-function gambarMeja() {
-    const tb = $('#tb');
-    if (!tb) return;
-
-    if (mejaStatus[st.table] === 'terisi') {
-        st.table = null;
-    }
-
-    tb.innerHTML = Array.from({ length: TABLES }, (_, i) => {
-        const nomor = i + 1;
-        const terisi = mejaStatus[nomor] === 'terisi';
-
-        return `
-            <button
-                class="tab"
-                type="button"
-                data-t="${nomor}"
-                aria-pressed="${st.table === nomor}"
-                aria-label="Meja ${padz(nomor)} ${terisi ? 'terisi' : 'tersedia'}"
-                ${terisi ? 'disabled' : ''}
-            >${padz(nomor)}</button>
-        `;
-    }).join('');
-}
-
-function pantauMeja() {
-    if (!DB || mejaChannel) return;
-
-    mejaChannel = DB
-        .channel('pantau-status-meja')
-        .on(
-            'postgres_changes',
-            {
-                event: '*',
-                schema: 'public',
-                table: 'meja'
-            },
-            payload => {
-                const m = payload.new;
-
-                if (m && m.nomor) {
-                    mejaStatus[m.nomor] = m.status;
-                    gambarMeja();
-                }
-            }
-        )
-        .subscribe(status => {
-            if (status === 'SUBSCRIBED') {
-                muatMeja();
-            }
-        });
-}
-
 const who=()=>st.res.mode==='today'?st.res.n+' · Meja '+padz(st.res.table):st.res.n;
 const resText=r=>r.mode==='today'?`${esc(r.n)} · Meja ${padz(r.table)} · pesan hari ini`:`Reservasi ${esc(r.n)} · ${r.days>1?tgl(r.d)+' sampai '+tgl(addD(r.d,r.days-1))+' ('+r.days+' hari)':tgl(r.d)} · ${r.t}–${padz(parseInt(r.t)+r.dur)}.00 · ${r.p} orang`;
 const modeTabs=m=>`<div class="tabs" id="md"><button class="tab" type="button" data-m="today" aria-pressed="${m==='today'}">Pesan hari ini</button><button class="tab" type="button" data-m="adv" aria-pressed="${m==='adv'}">Pesan jauh hari</button></div>`;
@@ -133,27 +53,9 @@ $('#flow').innerHTML=`<form class="box" id="res" novalidate><h3>Reservasi meja</
 <label>Nama pelanggan<input name="n" autocomplete="name" value="${esc(dr.n||'')}" required></label>
 <label>Nomor HP<input name="w" type="tel" inputmode="tel" autocomplete="tel" value="${esc(dr.w||'')}" required></label>
 <div style="color:var(--gold-soft);font-size:15px">Nomor meja</div>
-<div class="tbl" id="tb">
-    <span class="note">Memuat status meja...</span>
-</div>
-<p class="note">Meja tersedia bisa dipilih. Meja yang terisi tidak bisa dipilih.</p>
+<div class="tbl" id="tb">${Array.from({length:TABLES},(_,i)=>`<button class="tab" type="button" data-t="${i+1}" aria-pressed="${st.table===i+1}">${i+1}</button>`).join('')}</div>
 <button class="btn" type="submit">Lanjut pilih menu</button><div class="msg err" id="rmsg" role="status"></div></div></form>`;
 bindModes();
-pantauMeja();
-
-$('#tb').onclick=e=>{
-    const b=e.target.closest('[data-t]');
-    if(!b || b.disabled) return;
-
-    const nomor=+b.dataset.t;
-
-    if(mejaStatus[nomor] !== 'tersedia') {
-        return;
-    }
-
-    st.table=nomor;
-    gambarMeja();
-};
 $('#tb').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;st.table=+b.dataset.t;[...$('#tb').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};
 $('#res').onsubmit=e=>{e.preventDefault();const E=e.target.elements,m=$('#rmsg');
 if(!E.n.value.trim()||!E.w.value.trim()){m.textContent='Isi nama pelanggan dan nomor HP.';return}

@@ -6,21 +6,5 @@
   "scripts": {
     "dev": "npx --yes serve . -l 5500",
     "dev:vercel": "npx --yes vercel dev"
-  },
-  "main": "admin.js",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/habdillahharies-droid/coffee.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
-  "bugs": {
-    "url": "https://github.com/habdillahharies-droid/coffee/issues"
-  },
-  "homepage": "https://github.com/habdillahharies-droid/coffee#readme",
-  "dependencies": {
-    "@supabase/supabase-js": "^2.120.1"
   }
 }
