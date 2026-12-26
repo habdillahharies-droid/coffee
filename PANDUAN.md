@@ -1,29 +1,37 @@
-# Mengaktifkan database Rumah Maroon (hanya admin)
-1. Buat proyek di supabase.com, jalankan seluruh `supabase.sql` di SQL Editor.
-2. Authentication > Users: buat satu pengguna admin (centang Auto Confirm), lalu jalankan di SQL Editor:
-   `insert into profil(id,nama,peran) select id,'Admin','admin' from auth.users where email='EMAIL_ADMIN';`
-3. Isi `SB_URL` dan `SB_KEY` (kunci publishable) di `config.js`.
-4. Deploy ke Vercel (project bernama `maroon-coffee` agar cocok dengan barcode).
-Tanpa `config.js` terisi, situs berjalan dalam mode DEMO (pesanan selesai otomatis) dan halaman admin tidak aktif.
+# Pasang Rumah Maroon dengan Firebase (dari nol)
 
-## Membuat akun admin manual (aman)
-Tidak ada pendaftaran publik; akun admin hanya dibuat oleh kamu di Supabase:
-1. Supabase > Authentication > Users > **Add user** > isi email + password kuat, centang **Auto Confirm User**.
-   (Di halaman login boleh mengetik username saja, mis. `haries`; otomatis menjadi `haries@rumahmaroon.id`, jadi buat user dengan email itu.)
-2. SQL Editor: `insert into profil(id,nama,peran) select id,'Admin','admin' from auth.users where email='EMAIL_ADMIN';`
-3. Buka `/admin.html` di laptop dan masuk. Biarkan tab terbuka: pesanan pelanggan dari HP mana pun muncul otomatis.
-Catatan: pastikan `supabase.sql` sudah dijalankan (baris `alter publication supabase_realtime add table pesanan;` yang mengaktifkan realtime).
+Butuh akun Google. Semua gratis. Kerjakan berurutan; tiap langkah singkat.
 
-## Admin
-- Saat pesanan baru masuk: bunyi bip, kotak notifikasi, angka di judul tab `(n)`, dan notifikasi browser (izinkan saat diminta). Tombol 🔔 mengatur suara.
-- Indikator `● Live` di header = terhubung realtime. Jika terputus, otomatis menyambung ulang dan data tetap disegarkan tiap 15 detik.
-- Pelanggan memesan di `/` tanpa login. Ikon perisai di header membuka `admin.html`.
-- Login admin memakai email dan kata sandi dari Supabase. Hanya akun berperan `admin` yang bisa masuk.
-- Tab **Antrean**: terima pembayaran, mulai siapkan, siap disajikan, selesaikan pesanan. Pesanan baru muncul realtime tanpa refresh.
-- Tab **Ringkasan**, **Pesanan**, **Reservasi**, **Menu** (tambah, ubah harga, aktif/nonaktif).
+## 1. Buat project
+1. Buka https://console.firebase.google.com lalu **Add project** (Tambahkan project), beri nama `rumah-maroon`.
+2. Google Analytics: matikan saja, lalu **Create project**.
 
-## Barcode
-- Barcode kafe (`gambar/barcode-cafe.png`) tampil di `qr.html` (tombol *Barcode* di halaman admin). Isinya mengarah ke `maroon-coffee.vercel.app`.
+## 2. Aktifkan database (Firestore)
+1. Menu kiri **Build > Firestore Database > Create database**.
+2. Pilih lokasi `asia-southeast2 (Jakarta)`, mode **Production**, lalu **Enable**.
+3. Buka tab **Rules**, hapus semua isinya, tempel seluruh isi file `firestore.rules`.
+4. Klik **Publish**.
 
-## Belum dibuat
-Login/daftar pelanggan, kelola meja, upload foto menu, payment gateway.
+## 3. Login admin (manual, tanpa database)
+Tidak perlu membuat akun apa pun. Username dan password ada di `config.js` (hanya berupa hash).
+Untuk menggantinya, buka `buat-password.html` di browser, isi username dan password baru, lalu tempel hasilnya ke `config.js`.
+
+## 4. Sambungkan ke situs
+1. Klik ikon roda gigi di kiri atas > **Project settings** > bagian **Your apps** > ikon web `</>`.
+2. Beri nama, **Register app** (tidak perlu Hosting).
+3. Salin 4 nilai `apiKey`, `authDomain`, `projectId`, `appId` ke dalam `config.js`.
+
+## 5. Deploy
+Commit dan Sync di VS Code. Vercel memperbarui situs otomatis (tunggu status *Ready*).
+
+## Cara pakai
+- Pelanggan memesan di `/` tanpa login.
+- Admin buka `/admin.html` di laptop dan login. Pesanan baru muncul realtime: bunyi bip, kotak notifikasi, angka di judul tab, notifikasi browser. Indikator `● Live` di header menandakan terhubung. Tombol 🔔 mengatur suara.
+- Tab: Antrean, Ringkasan, Pesanan, Reservasi.
+- Daftar menu dan harga diubah di `app.js` (bagian `ITEMS`) dan `api/wa.js` (bagian `MENU`).
+- `qr.html` menampilkan barcode kafe. WhatsApp otomatis: lihat `README-WA.txt`.
+
+## Jika bermasalah
+- "Username atau password salah": cek username/password di `config.js` atau buat ulang dengan `buat-password.html`.
+- "Firebase belum diatur": `config.js` belum terisi.
+- Pesanan gagal terkirim: rules belum di-Publish.

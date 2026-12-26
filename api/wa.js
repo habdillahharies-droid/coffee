@@ -69,8 +69,6 @@ module.exports = async (req, res) => {
   const rr = b.res || {}, cust = phone(rr.w);
   if (!cust || !clean(rr.n)) return res.status(400).json({ ok: false, error: 'Nama atau nomor HP tidak valid' });
   const r = { mode: rr.mode === 'adv' ? 'adv' : 'today', n: clean(rr.n, 40), w: '0' + cust.slice(2), table: rr.table, d: rr.d, days: rr.days, t: rr.t, dur: rr.dur, p: rr.p };
-  const { SUPABASE_URL: u, SUPABASE_ANON_KEY: k } = process.env;
-  if (u && k) try { (await (await fetch(u + '/rest/v1/menu?select=nama,harga&aktif=eq.true', { headers: { apikey: k, Authorization: 'Bearer ' + k } })).json()).forEach((x) => { MENU[x.nama] = x.harga; }); } catch (e) {}
   const mOwner = build(b, r, true), mCust = build(b, r, false);
   if (!mOwner) return res.status(400).json({ ok: false, error: 'Pesanan kosong' });
   try {

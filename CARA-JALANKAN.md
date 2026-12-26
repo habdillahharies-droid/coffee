@@ -10,10 +10,10 @@
 
 ## 3. Cara pakai
 - Situs terbuka tanpa login. Pelanggan langsung memesan.
-- Ikon perisai di header = masuk admin (`admin.html`), memakai email dan kata sandi admin dari Supabase.
+- Ikon perisai di header = masuk admin (`admin.html`), memakai email dan kata sandi admin dari Firebase Authentication.
 - Pesanan dari HP muncul di halaman admin secara realtime.
 - `qr.html` menampilkan barcode kafe.
 
 ## 4. Pengaturan
-- Supabase: isi `config.js` dan jalankan `supabase.sql`. Lihat `PANDUAN.md`.
+- Firebase: isi `config.js` dan pasang `firestore.rules`. Lihat `PANDUAN.md`.
 - WhatsApp otomatis (opsional): isi `FONNTE_TOKEN` dan `OWNER_WA` di Vercel. Lihat `README-WA.txt`.

@@ -138,7 +138,8 @@ else if(k==='qris')txt='QRIS';
 else{if(!/^08\d{8,11}$/.test($('#ph').value.replace(/\D/g,''))){ok=false;txt='Masukkan nomor HP yang valid (08xxxxxxxxxx).'}else txt=PAYS.find(p=>p[0]===k)[1]}
 if(!ok){m.textContent=txt;return}
 m.className='msg';m.textContent='Memproses pembayaran…';$('#pb').disabled=true;
-if(DB){DB.rpc('buat_pesanan',{p:{res:st.res,metode:txt,items:Object.entries(st.cart).map(([n,q])=>({n,q}))}}).then(({data,error})=>{if(error){m.className='msg err';m.textContent='Pesanan gagal: '+error.message;$('#pb').disabled=false;return}
+if(DB){const hp=String(st.res.w).replace(/\D/g,'');if(hp.length<9){m.className='msg err';m.textContent='Nomor HP tidak valid.';$('#pb').disabled=false;return}
+DB.collection('pesanan').add({nama:st.res.n.slice(0,40),hp,reservasi:st.res,items:Object.entries(st.cart).map(([n,q])=>({n,q,p:ITEMS.find(i=>i.n===n).p})),total:Math.round(total()*1000),metode:txt,bayar:'belum',status:'baru',dibuat:firebase.firestore.FieldValue.serverTimestamp()}).then(r=>({data:r.id}),e=>({error:e})).then(({data,error})=>{if(error){m.className='msg err';m.textContent='Pesanan gagal: '+error.message;$('#pb').disabled=false;return}
 st.dbid=data;st.paid=txt+' (menunggu konfirmasi kasir)';st.id='RM-'+data.slice(0,6).toUpperCase();st.at=Date.now();st.max=4;sendWA('pesanan','wa2');st.step=4;localStorage.rm=JSON.stringify(st);go(4)});return}
 setTimeout(()=>{st.paid=txt;st.id='RM-'+Date.now().toString().slice(-6);st.t0=st.at=Date.now();st.to=setTimeout(()=>{st.done=true;st.max=5;renderSteps()},DUR*1000);sendWA('pesanan','wa2');go(4)},1600)}}
 const DUR=60;
@@ -152,7 +153,7 @@ const finish=()=>{$('#ph').textContent='Pesanan sudah selesai';$('#ck').textCont
 $('#pgo').innerHTML='<div class="msg" style="margin:6px 0 14px">Pesananmu siap diantar. Selamat menikmati!</div><button class="btn" id="rt">Beri penilaian →</button>';$('#rt').onclick=()=>go(5);$('#rc').innerHTML=receipt()+orderPhotos()};
 if(st.done){finish();return}
 if(st.dbid){$('#ck').hidden=true;const L={baru:'Pesanan diterima',disiapkan:'Sedang disiapkan',siap:'Siap disajikan',selesai:'Selesai',batal:'Pesanan dibatalkan'};
-const cek=async()=>{if(!$('#ck')){clearInterval(timer);return}const {data}=await DB.rpc('cek_pesanan',{p_id:st.dbid});if(!data||!$('#ck'))return;
+const cek=async()=>{if(!$('#ck')){clearInterval(timer);return}const data=await DB.collection('pesanan').doc(st.dbid).get().then(d=>d.exists?d.data():null).catch(()=>null);if(!data||!$('#ck'))return;
 const k=['baru','disiapkan','siap'].indexOf(data.status);$('#ph').textContent=L[data.status];[...$('#sg').children].forEach((li,i)=>li.className=i<k?'ok':i===k?'on':'');$('#pg').style.width=(Math.max(k,0)*50)+'%';
 $('#rc').innerHTML=`<div class="struk wait">Pembayaran: ${data.bayar==='lunas'?'Lunas':'Belum dibayar'}</div>`+orderPhotos();
 if(data.status==='siap'||data.status==='selesai'){clearInterval(timer);if(data.bayar==='lunas')st.paid=st.paid.replace(' (menunggu konfirmasi kasir)','');st.done=true;st.max=5;localStorage.rm=JSON.stringify(st);renderSteps();finish()}};cek();timer=setInterval(cek,5000);return}
@@ -172,4 +173,4 @@ $('#rb').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const w=b
 $('#rs').onclick=()=>{if(!st.rate.food||!st.rate.svc){$('#rmg').textContent='Beri bintang untuk kedua penilaian.';return}
 st.rated=true;s5()}}
 try{if(DB&&localStorage.rm)st=JSON.parse(localStorage.rm)}catch(e){}
-(async()=>{if(DB){const {data}=await DB.from('menu').select('*').eq('aktif',true).order('id');if(data?.length)ITEMS.splice(0,ITEMS.length,...data.map(m=>({n:esc(m.nama),d:esc(m.deskripsi||''),p:m.harga,c:m.kategori})));for(const n in st.cart)if(!ITEMS.some(i=>i.n===n))delete st.cart[n]}draw()})();
+draw();

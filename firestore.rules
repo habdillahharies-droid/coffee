@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /pesanan/{id} {
+      // Login admin dilakukan di halaman admin (tanpa akun database), jadi membaca pesanan terbuka.
+      allow get, list: if true;
+      // Siapa pun boleh membuat pesanan baru, tapi isinya dibatasi.
+      allow create: if request.resource.data.keys().hasOnly(['nama','hp','reservasi','items','total','metode','bayar','status','dibuat'])
+        && request.resource.data.bayar == 'belum'
+        && request.resource.data.status == 'baru'
+        && request.resource.data.items is list
+        && request.resource.data.items.size() >= 1 && request.resource.data.items.size() <= 30
+        && request.resource.data.total is int && request.resource.data.total > 0 && request.resource.data.total < 5000000
+        && request.resource.data.nama is string && request.resource.data.nama.size() > 0 && request.resource.data.nama.size() <= 40
+        && request.resource.data.hp is string && request.resource.data.hp.size() >= 9 && request.resource.data.hp.size() <= 15
+        && request.resource.data.dibuat == request.time;
+      // Hanya kolom status pesanan yang boleh diubah; isi pesanan tidak bisa diubah.
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status','bayar','kasir','selesai_at']);
+      allow delete: if false;
+    }
+  }
+}
