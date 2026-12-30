@@ -41,6 +41,7 @@
     return PIRING + '<path d="M-' + lebar + " -14h" + lebar * 2 + 'l-3 11h-' + (lebar * 2 - 6) + 'z" fill="#fff" stroke="#7a1f2b" stroke-width="1.5"/><ellipse cy="-14" rx="' + lebar + '" ry="2" fill="' + isi + '"/><path class="aa-uap" d="M-2 -18q-4-5 0-9M4 -18q-4-5 0-9" fill="none" stroke="#a08a7a" stroke-width="1.5"/>';
   }
   function gambarItem(n) {
+    if (/mie|spag|pasta|carbonara/i.test(n)) return PIRING + '<path d="M-11 -3q1-11 11-11t11 11z" fill="#efc65a"/><path d="M-8 -5q4-8 8 0t8 0M-5 -10q4-4 9 0" fill="none" stroke="#a5651c"/>';
     if (/espresso/i.test(n)) return cangkir("#3b1d0e", 6);
     if (/latte/i.test(n) && /matcha/i.test(n)) return gelas("#8fbf5a");
     if (/kopi susu/i.test(n)) return gelas("#b9844f");
@@ -54,7 +55,7 @@
 
   function adalahMinuman(n) { return /espresso|latte|v60|kopi|teh|cappuccino|americano/i.test(n); }
   function tas(x, y) {
-    return '<g transform="translate(' + x + " " + y + ')" data-tas="1"><path d="M-12 -52q0-18 12-18t12 18" fill="none" stroke="#7a5230" stroke-width="3"/><path d="M-27 0l3-54h48l3 54z" fill="#c89b6a" stroke="#8d6440"/><path d="M-24 -54l6 7 6-7 6 7 6-7 6 7 6-7 6 7 6-7" fill="none" stroke="#8d6440"/><circle cy="-27" r="14" fill="#7a1f2b"/><text y="-23" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">RM</text></g>';
+    return '<g transform="translate(' + x + " " + y + ')" data-tas="1"><path d="M-12 -52q0-18 12-18t12 18" fill="none" stroke="#7a5230" stroke-width="3"/><path d="M-27 0l3-54h48l3 54z" fill="#c89b6a" stroke="#8d6440"/><path d="M-24 -54l6 7 6-7 6 7 6-7 6 7 6-7 6 7 6-7" fill="none" stroke="#8d6440"/>' + logo(0, -27, 16) + '</g>';
   }
   function kotak(x, y, n) {
     var label = /nasi/i.test(n) ? "NASI" : /croissant/i.test(n) ? "ROTI" : /kentang/i.test(n) ? "KENTANG" : "MENU";
@@ -79,6 +80,7 @@
   var daun = function () { return '<path d="M-7 0q7-7 14 0q-7 7-14 0z" fill="#4f8a3c"/>'; };
   function atasItem(n) {
     var piring = lingkar(47, "#f7f2ea") + lingkar(37, "#fffdf8", 0, 0, 'stroke="#ddd3c4" stroke-width="2"');
+    if (/mie|spag|pasta|carbonara/i.test(n)) return piring + lingkar(27, "#efc65a") + '<path d="M-22 -4q11-18 22 0t22 0M-20 8q10-16 20 0t20 0M-14 18q8-10 15 0t13-3" fill="none" stroke="#a5651c" stroke-width="3"/>' + lingkar(9, /carbonara/i.test(n) ? "#d9756a" : "#b5331f");
     var gelas = function (isi) {
       return lingkar(29, "#e8eef0", 0, 0, 'stroke="#fff" stroke-width="3"') + lingkar(24, isi) +
         sebar(4, 14, function () { return '<rect x="-6" y="-6" width="12" height="12" rx="3" fill="#fff" opacity=".55"/>'; }, 7) +
@@ -139,8 +141,37 @@
     return '<svg class="aa-atas" viewBox="0 0 600 360" role="img" aria-label="Meja dilihat dari atas dengan ' + jml + ' orang" style="display:none">' + h + "</svg>";
   }
 
+  // ---- paket bawa pulang berlogo (foto kemasan + logo Rumah Maroon) ----
+  function logo(x, y, r) {
+    return '<image data-logo="1" href="gambar/logo-stiker.png" x="' + (x - r) + '" y="' + (y - r) + '" width="' + r * 2 + '" height="' + r * 2 + '"/>';
+  }
+  // jenis kemasan ditentukan dari nama menu yang dipesan
+  function jenisKemasan(n) {
+    if (adalahMinuman(n)) return "minum";
+    if (/mie|spag|pasta|carbonara/i.test(n)) return "mie";
+    if (/croissant|roti/i.test(n)) return "roti";
+    return "kantong";
+  }
+  var UKURAN = {"kantong": [443, 523], "mie": [400, 313], "minum": [220, 471], "roti": [360, 428]};
+  // hanya kemasan untuk menu yang dipesan yang ditampilkan, disusun di tengah
+  function paketLogo(daftar) {
+    var ada = ["minum", "kantong", "roti", "mie"].map(function (j) {
+      return { j: j, q: daftar.filter(function (n) { return jenisKemasan(n) === j; }).length };
+    }).filter(function (x) { return x.q; });
+    var jarak = 14, lebar = ada.reduce(function (t, x) { return t + UKURAN[x.j][0] + jarak; }, -jarak);
+    var tinggi = Math.max.apply(null, ada.map(function (x) { return UKURAN[x.j][1]; }));
+    var s = Math.min(340 / lebar, 240 / tinggi), px = 180 - lebar * s / 2;
+    return ada.map(function (x) {
+      var w = UKURAN[x.j][0] * s, t = UKURAN[x.j][1] * s;
+      var h = '<image data-logo="1" data-kemasan="' + x.j + '" href="gambar/bungkus-' + x.j + '.png" x="' + px.toFixed(1) + '" y="' + (290 - t).toFixed(1) + '" width="' + w.toFixed(1) + '" height="' + t.toFixed(1) + '"/>';
+      if (x.q > 1) h += '<text x="' + (px + w / 2).toFixed(1) + '" y="318" text-anchor="middle" font-size="22" font-weight="700" fill="#7a1f2b">×' + x.q + "</text>";
+      px += w + jarak * s;
+      return h;
+    }).join("");
+  }
+
   var CSS = `
-  .aa-lapis{position:fixed;inset:0;z-index:9999;background:rgba(20,6,8,.82);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;font-family:Jost,system-ui,sans-serif}
+  .aa-lapis{overflow:hidden;position:fixed;inset:0;z-index:9999;background:rgba(20,6,8,.82);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;font-family:Jost,system-ui,sans-serif}
   .aa-kotak{width:100%;max-width:560px;max-height:100%;display:flex;flex-direction:column;background:#2a1217;border:1px solid #d9a35a;border-radius:18px;padding:12px;text-align:center;color:#f3e6d3;box-sizing:border-box}
   .aa-kotak svg{width:100%;height:auto;min-height:0;flex:1 1 auto;display:block}
   .aa-teks{font-weight:700;margin:8px 0;min-height:1.4em}
@@ -159,9 +190,30 @@
   .aa-hidang{animation:aa-turun .6s cubic-bezier(.3,1.4,.6,1) both}
   @keyframes aa-turun{from{opacity:0;transform:translateY(-40px) scale(1.4)}}
   .aa-ganti{align-self:center;margin:0 0 8px;border:1px solid #d9a35a;border-radius:99px;padding:8px 18px;background:none;color:#f3e6d3;font-weight:700;cursor:pointer}
+  .aa-hp{padding:0}
+  .aa-hp .aa-kotak{max-width:none;height:100%;height:100dvh;border:0;border-radius:0;justify-content:center;padding:12px 10px calc(12px + env(safe-area-inset-bottom,0px))}
+  .aa-hp .aa-tutup,.aa-hp .aa-ganti{width:100%;min-height:48px}
+  .aa-selesai{align-self:center;margin-bottom:10px;padding:10px 22px;border-radius:99px;background:#9fd6a8;color:#12351c;font-weight:700;font-size:20px;animation:aa-muncul .6s cubic-bezier(.2,1.8,.4,1) both}
+  .aa-konfeti{position:absolute;top:-14px;width:9px;height:14px;pointer-events:none;animation:aa-gugur 2.4s linear both}
+  @keyframes aa-muncul{from{transform:scale(0)}}
+  @keyframes aa-gugur{to{transform:translateY(105vh) rotate(720deg)}}
   .aa-uap{animation:aa-uap 1.2s ease-in-out infinite}
   @keyframes aa-langkah{from{transform:rotate(22deg)}to{transform:rotate(-22deg)}}
   @keyframes aa-uap{50%{opacity:.2}}`;
+
+  // khusus HP: tanda selesai dan konfeti
+  function rayakan(el) {
+    var j = document.createElement("div");
+    j.className = "aa-selesai"; j.textContent = "✓ Pesanan selesai";
+    el.querySelector(".aa-kotak").prepend(j);
+    if (navigator.vibrate) navigator.vibrate(120);
+    for (var i = 0; i < 40; i++) {
+      var k = document.createElement("i");
+      k.className = "aa-konfeti";
+      k.style.cssText = "left:" + (i * 37) % 100 + "%;background:" + ["#e8b96a", "#d6455d", "#9fd6a8", "#f3e6d3"][i % 4] + ";animation-delay:" + (i % 10) * 0.08 + "s";
+      el.appendChild(k);
+    }
+  }
 
   window.antarPesanan = function (o) {
     o = o || {};
@@ -182,14 +234,8 @@
     if (bungkus) {
       var yc = 176;
       isiAdegan = orang(530, yc - 4, g1, 0) + '<rect x="190" y="' + yc + '" width="400" height="16" rx="5" fill="#8a5a34"/><rect x="200" y="' + (yc + 16) + '" width="380" height="' + (lantai - yc - 16) + '" fill="#6b4226"/>';
-      var paket = "";
-      if (makan.length) paket += tas(235, yc) + makan.slice(0, 4).map(function (n, k) { return kotak(295 + k * 36, yc, n); }).join("");
-            paket += minum.slice(0, 4).map(function (n, k) { return gelasBungkus(448 + k * 20, yc, n); }).join("");
-      if (minum.length) paket += '<rect x="436" y="' + (yc - 11) + '" width="' + (Math.min(4, minum.length) * 20 + 4) + '" height="11" rx="2" fill="#b58a57"/>';
-      var sisa = Math.max(0, makan.length - 4) + Math.max(0, minum.length - 4);
-      isiAdegan += '<g class="aa-item" data-paket="1" style="transform:translateY(-30px)">' + paket + "</g>" +
-        (sisa ? '<text x="390" y="' + (yc + 36) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">+' + sisa + " bungkus lagi</text>" : "");
-      nampan = makan.length ? tas(124, 141) : '<g transform="translate(118 146)">' + gelasBungkus(0, 0, minum[0] || "") + "</g>";
+      isiAdegan += '<g class="aa-item" data-paket="1" style="transform:translateY(-30px)"><g transform="translate(232 55) scale(.42)">' + paketLogo(daftar) + "</g></g>";
+      nampan = '<g transform="translate(88 83) scale(.2)">' + paketLogo(daftar) + "</g>";
     } else {
       var urut = 0;
       for (var b = 0; b < baris; b++) {
@@ -232,7 +278,22 @@
       isiAdegan + pelayan +
       '<text class="aa-label" x="390" y="' + (tinggi - 12) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#fff"></text></svg>' +
       '<div class="aa-teks" aria-live="polite"></div><button type="button" class="aa-ganti" hidden></button><button type="button" class="aa-tutup">Lewati</button></div>';
-    if (!bungkus) el.querySelector("svg").insertAdjacentHTML("afterend", mejaAtas(daftar, jml, g1));
+    el.querySelector("svg").insertAdjacentHTML("afterend", bungkus
+      ? '<svg class="aa-atas" viewBox="0 0 360 340" role="img" aria-label="Paket bawa pulang Rumah Maroon" style="display:none"><rect width="360" height="340" rx="14" fill="#f3e3cf"/><ellipse cx="180" cy="290" rx="150" ry="14" fill="#d9c2a3"/><g class="aa-hidang">' + paketLogo(daftar) + "</g></svg>"
+      : mejaAtas(daftar, jml, g1));
+    var hp = window.innerWidth < 600;
+    if (hp) {
+      el.classList.add("aa-hp");
+      var sv = el.querySelectorAll("svg");
+      sv[0].setAttribute("viewBox", "40 0 560 " + tinggi);
+      if (!bungkus) {
+        var g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.setAttribute("transform", "translate(360 0) rotate(90)");
+        while (sv[1].firstChild) g.appendChild(sv[1].firstChild);
+        sv[1].appendChild(g);
+        sv[1].setAttribute("viewBox", "0 0 360 600");
+      }
+    }
     document.body.appendChild(el);
 
     var teks = el.querySelector(".aa-teks"), tombol = el.querySelector(".aa-tutup");
@@ -245,7 +306,7 @@
     function lihat(atasKah) {
       var s = el.querySelectorAll("svg");
       s[0].style.display = atasKah ? "none" : ""; s[1].style.display = atasKah ? "" : "none";
-      ganti.textContent = atasKah ? "Lihat pelanggan" : "Lihat meja dari atas";
+      ganti.textContent = atasKah ? "Lihat pelanggan" : bungkus ? "Lihat paket" : "Lihat meja dari atas";
       ganti.onclick = function () { lihat(!atasKah); };
     }
     var tm = setTimeout(function () {
@@ -253,7 +314,8 @@
       el.classList.add("aa-sampai");
       teks.textContent = bungkus ? "Paketmu sudah siap dibawa pulang. Terima kasih, " + (o.nama || "") + "!" : "Pesanan sudah ada di meja. Selamat menikmati, " + (o.nama || "") + "!";
       tombol.textContent = bungkus ? "Ambil paket" : "Terima pesanan";
-      if (!bungkus) { ganti.hidden = false; lihat(false); tm2 = setTimeout(function () { lihat(true); }, 3000); ganti.onclick = function () { clearTimeout(tm2); lihat(true); }; }
+      ganti.hidden = false; lihat(false); tm2 = setTimeout(function () { lihat(true); }, hp || bungkus ? 2000 : 3000); ganti.onclick = function () { clearTimeout(tm2); lihat(true); };
+      if (hp) rayakan(el);
     }, 3600);
     tombol.onclick = function () { clearTimeout(tm); clearTimeout(tm2); el.remove(); if (o.selesai) o.selesai(); };
   };

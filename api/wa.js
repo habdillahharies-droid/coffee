@@ -1,7 +1,7 @@
 // Vercel Serverless Function: kirim notifikasi WhatsApp otomatis lewat Fonnte.
 // Env di Vercel: FONNTE_TOKEN (token device Fonnte), OWNER_WA (nomor penerima pesanan: pemilik/kasir/dapur,
 // boleh banyak nomor dipisah koma, mis. 6281234567890,6285234567890)
-const MENU = { 'Espresso': 22, 'Cafe Latte': 32, 'Kopi Susu Maroon': 30, 'V60 Mandailing': 35, 'Matcha Latte': 34, 'Teh Tarik': 24, 'Croissant Mentega': 28, 'Nasi Goreng Maroon': 38, 'Kentang Goreng': 25 };
+const MENU = { 'Espresso': 22, 'Cafe Latte': 32, 'Kopi Susu Maroon': 30, 'V60 Mandailing': 35, 'Matcha Latte': 34, 'Teh Tarik': 24, 'Croissant Mentega': 28, 'Nasi Goreng Maroon': 38, 'Kentang Goreng': 25, 'Spaghetti Bolognese': 40, 'Pasta Carbonara': 42, 'Mie Goreng Maroon': 32 };
 const PPN = 0.1;
 const hits = new Map();
 

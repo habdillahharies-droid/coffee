@@ -4,7 +4,9 @@ const ITEMS=[
 {n:'Kopi Susu Maroon',d:'Gula aren, susu segar, es',p:30},{n:'V60 Mandailing',d:'Seduh manual, cokelat gelap',p:35},
 {n:'Matcha Latte',d:'Matcha pekat dengan susu dingin',p:34},{n:'Teh Tarik',d:'Teh pekat, susu, busa tebal',p:24},
 {n:'Croissant Mentega',d:'Dipanggang setiap pagi',p:28},{n:'Nasi Goreng Maroon',d:'Telur mata sapi, acar segar',p:38},
-{n:'Kentang Goreng',d:'Bumbu paprika, saus tomat',p:25}];
+{n:'Kentang Goreng',d:'Bumbu paprika, saus tomat',p:25},
+{n:'Spaghetti Bolognese',d:'Saus daging dan tomat',p:40},{n:'Pasta Carbonara',d:'Saus krim, smoked beef',p:42},
+{n:'Mie Goreng Maroon',d:'Sayur segar, bumbu rumah',p:32}];
 const PAYS=[['cash','Tunai','Bayar di kasir'],['debit','Kartu Debit','BCA, Mandiri, BRI, BNI'],['qris','QRIS','Semua e-wallet & m-banking'],['gopay','GoPay','Tagihan ke aplikasi'],['ovo','OVO','Tagihan ke aplikasi'],['dana','DANA','Tagihan ke aplikasi'],['shopeepay','ShopeePay','Tagihan ke aplikasi']];
 const STEPS=['Reservasi','Menu','Pembayaran','Proses','Rating'];
 const $=s=>document.querySelector(s),rp=k=>'Rp'+Math.round(k*1000).toLocaleString('id-ID');
@@ -103,7 +105,7 @@ if(!E.n.value.trim()||!E.w.value.trim()||!d){m.textContent='Lengkapi nama, nomor
 if(d<tom||d>last){m.textContent='Tanggal pesan harus antara '+tgl(tom)+' dan '+tgl(last)+'.';return}
 st.res={mode:'adv',n:E.n.value.trim(),w:E.w.value.trim(),g:E.g.value,d,days:+E.days.value,t:E.t.value,dur:+E.dur.value,p:+E.p.value};st.draft=null;sendWA('reservasi','wa');go(2)}}
 ITEMS.forEach((i,k)=>i.c=k<4?'Kopi':k<6?'Non-kopi':'Makanan');
-const IMG={'Espresso':'espresso','V60 Mandailing':'v60','Cafe Latte':'lattee','Kopi Susu Maroon':'kopsu','Matcha Latte':'matcha','Teh Tarik':'teh_tarik','Croissant Mentega':'croissant','Nasi Goreng Maroon':'nasgor','Kentang Goreng':'kentang_goreng'};
+const IMG={'Espresso':'espresso','V60 Mandailing':'v60','Cafe Latte':'lattee','Kopi Susu Maroon':'kopsu','Matcha Latte':'matcha','Teh Tarik':'teh_tarik','Croissant Mentega':'croissant','Nasi Goreng Maroon':'nasgor','Kentang Goreng':'kentang_goreng','Spaghetti Bolognese':'spageti','Pasta Carbonara':'carbonara','Mie Goreng Maroon':'mie'};
 const LEAF='<svg viewBox="0 0 200 260" fill="none" stroke="currentColor" stroke-width="6" aria-hidden="true"><path d="M100 250V40M100 70c-30-4-50-24-52-52 30 0 50 22 52 52zM100 70c30-4 50-24 52-52-30 0-50 22-52 52zM100 140c-36 0-58-20-62-48 36 0 58 20 62 48zM100 140c36 0 58-20 62-48-36 0-58 20-62 48z"/></svg>';
 let mcat='Semua';
 function s2(){if(st.paid){$('#flow').innerHTML=`<div class="box"><h3>Pesanan kamu</h3><p class="note" style="margin:0 0 10px">${resText(st.res)}</p>${lines()}<p class="note">Pesanan sudah dikirim sehingga tidak bisa diubah.</p></div>`;return}
