@@ -1,7 +1,7 @@
 // Vercel Serverless Function: kirim notifikasi WhatsApp otomatis lewat Fonnte.
 // Env di Vercel: FONNTE_TOKEN (token device Fonnte), OWNER_WA (nomor penerima pesanan: pemilik/kasir/dapur,
 // boleh banyak nomor dipisah koma, mis. 6281234567890,6285234567890)
-const MENU = { 'Espresso': 22, 'Cafe Latte': 32, 'Kopi Susu Maroon': 30, 'V60 Mandailing': 35, 'Matcha Latte': 34, 'Teh Tarik': 24, 'Croissant Mentega': 28, 'Nasi Goreng Maroon': 38, 'Kentang Goreng': 25, 'Mie Goreng Maroon': 32, 'Mie Kuah Ayam': 30, 'Spaghetti Bolognese': 40, 'Spaghetti Aglio Olio': 36, 'Fettuccine Carbonara': 42, 'Penne Arrabbiata': 38, 'Paket Ngopi Pagi': 55, 'Paket Kenyang': 56, 'Paket Santai': 54 };
+const MENU = { 'Espresso': 22, 'Cafe Latte': 32, 'Kopi Susu Maroon': 30, 'V60 Mandailing': 35, 'Matcha Latte': 34, 'Teh Tarik': 24, 'Croissant Mentega': 28, 'Nasi Goreng Maroon': 38, 'Kentang Goreng': 25, 'Mie Goreng Maroon': 32, 'Mie Kuah Ayam': 30, 'Spaghetti Bolognese': 40, 'Spaghetti Aglio Olio': 36, 'Fettuccine Carbonara': 42, 'Penne Arrabbiata': 38, 'Paket Ngopi Pagi': 55, 'Paket Kenyang': 56, 'Paket Santai': 54, 'Kentang Keju': 30, 'Kentang Sosis': 33, 'Potato Wedges': 28, 'Es Teh Manis': 8, 'Es Jeruk': 15, 'Lemon Tea': 18, 'Air Mineral': 7 };
 const harga = (n) => MENU[n.split(' (')[0]] + (/\(Besar/.test(n) ? 6 : 0) + (n.includes('+telur') ? 5 : 0) + (n.includes('+keju') ? 5 : 0);
 const PPN = 0.1;
 const hits = new Map();

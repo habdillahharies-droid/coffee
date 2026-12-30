@@ -107,7 +107,7 @@ const IMG={'Espresso':'espresso','V60 Mandailing':'v60','Cafe Latte':'lattee','K
 const LEAF='<svg viewBox="0 0 200 260" fill="none" stroke="currentColor" stroke-width="6" aria-hidden="true"><path d="M100 250V40M100 70c-30-4-50-24-52-52 30 0 50 22 52 52zM100 70c30-4 50-24 52-52-30 0-50 22-52 52zM100 140c-36 0-58-20-62-48 36 0 58 20 62 48zM100 140c36 0 58-20 62-48-36 0-58 20-62 48z"/></svg>';
 let mcat='Semua';
 function s2(){if(st.paid){$('#flow').innerHTML=`<div class="box"><h3>Pesanan kamu</h3><p class="note" style="margin:0 0 10px">${resText(st.res)}</p>${lines()}<p class="note">Pesanan sudah dikirim sehingga tidak bisa diubah.</p></div>`;return}
-const r=st.res,cats=['Semua','Kopi','Non-kopi','Makanan'],id=n=>'q-'+n.replace(/\W/g,'');
+const r=st.res,cats=['Semua','Kopi','Non-kopi','Minuman','Makanan'],id=n=>'q-'+n.replace(/\W/g,'');
 $('#flow').innerHTML=`<div class="mwrap"><div><h3 style="font:500 30px var(--serif);margin:0 0 6px">Pilih menu</h3><p class="note" style="margin:0 0 16px">${resText(r)} sudah dicatat. <span id="wast">${waTxt(st.wa)}</span></p>
 <div class="tabs" id="mt">${cats.map(c=>`<button class="tab" type="button" data-t="${c}" aria-pressed="${c===mcat}">${c}</button>`).join('')}</div>
 <div class="mgrid" id="mg"></div></div><aside class="box msum"><h3>Pesanan</h3><div id="ml"></div><div id="mt2"></div><button class="btn" id="nx" style="width:100%;margin-top:16px">Lanjut ke pembayaran</button></aside></div>`;

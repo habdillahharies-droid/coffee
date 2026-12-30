@@ -114,3 +114,5 @@ input,select,textarea{width:100%;border:0;border-radius:12px;background:#3a3a3ac
 .gambar{stroke-dasharray:1;animation:gambar 1s ease backwards}@keyframes gambar{from{stroke-dashoffset:1}}
 .uap{animation:uap 1.6s ease-in-out infinite}@keyframes uap{50%{opacity:.2;translate:0 -10px}}
 @media (prefers-reduced-motion:reduce){#racik *{animation:none!important}}
+.putar{animation:putar .9s cubic-bezier(.3,1.3,.5,1);transform-origin:100px 125px}@keyframes putar{from{opacity:0;transform:rotate(-200deg) scale(.2)}}
+.mk img{border-radius:10px;object-fit:cover}
