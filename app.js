@@ -109,7 +109,7 @@ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const f=(x<7&&y<7)||(x>N-8&&y<7)||(x<7&
 if(f){const a=x<7?x:x-(N-7),b=y<7?y:y-(N-7);on=a==0||a==6||b==0||b==6||(a>1&&a<5&&b>1&&b<5)}else{h=(h*1103515245+12345)>>>0;on=(h>>16)&1}
 if(on)o+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}
 return `<div class="qr"><svg viewBox="0 0 25 25" shape-rendering="crispEdges" role="img" aria-label="Kode QR pembayaran">${o}</svg></div>`}
-function s3(){if(st.paid){$('#flow').innerHTML=`<div class="box"><h3>${DB?'Pesanan terkirim':'Pembayaran lunas ✓'}</h3><p class="note" style="margin:0 0 10px">Struk ${st.id} · ${esc(st.paid)}</p>${lines()}<p class="note">Pesanan sudah dikirim dan tidak bisa diubah.</p></div>`;return}
+function s3(){if(st.paid){$('#flow').innerHTML=`<div class="box"><h3>Pembayaran lunas ✓</h3><p class="note" style="margin:0 0 10px">Struk ${st.id} · ${esc(st.paid)}</p>${lines()}<p class="note">Pesanan sudah dikirim dan tidak bisa diubah.</p></div>`;return}
 const t=total(),tax=sub()*PPN;
 $('#flow').innerHTML=`<div class="box"><h3>Pembayaran</h3>
 ${Object.entries(st.cart).map(([n,q])=>`<div class="tot"><span>${q}× ${n}</span><span>${rp(q*ITEMS.find(i=>i.n===n).p)}</span></div>`).join('')}
@@ -117,10 +117,9 @@ ${Object.entries(st.cart).map(([n,q])=>`<div class="tot"><span>${q}× ${n}</span
 <div class="pay" id="pm">${PAYS.map(([k,n,d])=>`<button type="button" data-k="${k}" aria-pressed="${k===st.pay}">${n}<small>${d}</small></button>`).join('')}</div>
 <div class="pd" id="pd"></div><div class="msg err" id="pmsg" role="status"></div>
 <div class="bar"><button class="btn ghost" id="bk">← Ubah menu</button><button class="btn" id="pb">Bayar ${rp(t)}</button></div>
-${DB?'':'<p class="note">DEMO: pembayaran hanya simulasi.</p>'}</div>`;
+<p class="note">DEMO: pembayaran hanya simulasi.</p></div>`;
 const detail=()=>{const k=st.pay,pd=$('#pd');
-if(DB){pd.innerHTML='<p class="note">Bayar di kasir. Kasir akan mengonfirmasi pembayaranmu.</p>';$('#pb').textContent='Kirim pesanan'}
-else if(k==='cash')pd.innerHTML=`<label>Uang diterima (Rp)<input id="cash" type="number" inputmode="numeric" min="0" step="1000"></label><div class="row">${[t,50,100,200].filter((v,i)=>i==0||v>t).map((v,i)=>`<button type="button" class="tab" data-c="${Math.ceil(v*1000)}">${i?rp(v):'Uang pas'}</button>`).join('')}</div><div id="chg" class="note"></div>`;
+if(k==='cash')pd.innerHTML=`<label>Uang diterima (Rp)<input id="cash" type="number" inputmode="numeric" min="0" step="1000"></label><div class="row">${[t,50,100,200].filter((v,i)=>i==0||v>t).map((v,i)=>`<button type="button" class="tab" data-c="${Math.ceil(v*1000)}">${i?rp(v):'Uang pas'}</button>`).join('')}</div><div id="chg" class="note"></div>`;
 else if(k==='debit')pd.innerHTML=`<label>Bank<select id="bank"><option>BCA</option><option>Mandiri</option><option>BRI</option><option>BNI</option></select></label><label>Nomor kartu<input id="cn" inputmode="numeric" maxlength="19" placeholder="0000 0000 0000 0000" autocomplete="cc-number"></label><label>PIN (6 digit)<input id="pin" type="password" inputmode="numeric" maxlength="6"></label>`;
 else if(k==='qris')pd.innerHTML=qr('QRIS'+t)+`<p class="note">Pindai dengan aplikasi e-wallet atau m-banking, lalu tekan Bayar setelah selesai.</p>`;
 else pd.innerHTML=`<label>Nomor HP ${PAYS.find(p=>p[0]===k)[1]}<input id="ph" type="tel" inputmode="tel" placeholder="08xxxxxxxxxx"></label><p class="note">Tagihan dikirim ke aplikasi. Setujui di HP, lalu tekan Bayar.</p>`};
@@ -131,38 +130,36 @@ $('#pd').oninput=e=>{if(e.target.id==='cash'){const v=+e.target.value,c=v-Math.r
 if(e.target.id==='cn')e.target.value=e.target.value.replace(/\D/g,'').slice(0,16).replace(/(.{4})/g,'$1 ').trim()};
 $('#bk').onclick=()=>go(2);
 $('#pb').onclick=()=>{const k=st.pay,m=$('#pmsg');let ok=true,txt='';
-if(DB)txt=PAYS.find(p=>p[0]===k)[1];
-else if(k==='cash'){const v=+$('#cash').value;if(v<Math.round(t*1000)){ok=false;txt='Uang yang diterima kurang dari total.'}else txt='Tunai · kembalian '+rp((v-Math.round(t*1000))/1000)}
+if(k==='cash'){const v=+$('#cash').value;if(v<Math.round(t*1000)){ok=false;txt='Uang yang diterima kurang dari total.'}else txt='Tunai · kembalian '+rp((v-Math.round(t*1000))/1000)}
 else if(k==='debit'){if($('#cn').value.replace(/\s/g,'').length<16||!/^\d{6}$/.test($('#pin').value)){ok=false;txt='Isi 16 digit kartu dan PIN 6 digit.'}else txt='Debit '+$('#bank').value}
 else if(k==='qris')txt='QRIS';
 else{if(!/^08\d{8,11}$/.test($('#ph').value.replace(/\D/g,''))){ok=false;txt='Masukkan nomor HP yang valid (08xxxxxxxxxx).'}else txt=PAYS.find(p=>p[0]===k)[1]}
 if(!ok){m.textContent=txt;return}
 m.className='msg';m.textContent='Memproses pembayaran…';$('#pb').disabled=true;
-if(DB){const hp=String(st.res.w).replace(/\D/g,'');if(hp.length<9){m.className='msg err';m.textContent='Nomor HP tidak valid.';$('#pb').disabled=false;return}
-DB.collection('pesanan').add({nama:st.res.n.slice(0,40),hp,reservasi:st.res,items:Object.entries(st.cart).map(([n,q])=>({n,q,p:ITEMS.find(i=>i.n===n).p})),total:Math.round(total()*1000),metode:txt,bayar:'belum',status:'baru',dibuat:firebase.firestore.FieldValue.serverTimestamp()}).then(r=>({data:r.id}),e=>({error:e})).then(({data,error})=>{if(error){m.className='msg err';m.textContent='Pesanan gagal: '+error.message;$('#pb').disabled=false;return}
-st.dbid=data;st.paid=txt+' (menunggu konfirmasi kasir)';st.id='RM-'+data.slice(0,6).toUpperCase();st.at=Date.now();st.max=4;sendWA('pesanan','wa2');st.step=4;localStorage.rm=JSON.stringify(st);go(4)});return}
-setTimeout(()=>{st.paid=txt;st.id='RM-'+Date.now().toString().slice(-6);st.t0=st.at=Date.now();st.to=setTimeout(()=>{st.done=true;st.max=5;renderSteps()},DUR*1000);sendWA('pesanan','wa2');go(4)},1600)}}
+setTimeout(()=>{st.paid=txt;st.id='RM-'+Date.now().toString().slice(-6);st.t0=st.at=Date.now();st.man=null;sendWA('pesanan','wa2');go(4)},1600)}}
 const DUR=60;
 const photo=n=>IMG[n]?`gambar/${IMG[n]}.jpg`:'';
 const orderPhotos=()=>`<div class="ordp"><b>Menu yang kamu pesan</b><div class="og">${Object.entries(st.cart).map(([n,q])=>`<figure><div class="ph">${IMG[n]?`<img src="${photo(n)}" alt="${esc(n)}">`:LEAF}</div><figcaption>${esc(n)} <span>×${q}</span></figcaption></figure>`).join('')}</div></div>`;
 function s4(){
 $('#flow').innerHTML=`<div class="pwrap"><div class="box"><h3 id="ph">Pesanan sedang diproses</h3><p class="note" style="margin:0">Struk ${st.id} · ${esc(st.paid)} · ${rp(total())} · ${esc(who())}</p>
-<div class="clock" id="ck">1:00</div><div class="prog"><i id="pg"></i></div>
+<div class="tabs" id="mo" style="margin:14px 0 6px"><button class="tab" type="button" data-o="auto">Otomatis</button><button class="tab" type="button" data-o="man">Manual</button></div><div class="clock" id="ck">1:00</div><div class="prog"><i id="pg"></i></div>
 <ul class="stg" id="sg"><li>Pesanan diterima dapur</li><li>Barista dan koki menyiapkan</li><li>Plating dan siap diantar</li></ul><div id="pgo"></div><p class="note" id="wast2">${waTxt(st.wa2)}</p></div><aside id="rc"></aside></div>`;
-const finish=()=>{$('#ph').textContent='Pesanan sudah selesai';$('#ck').textContent='0:00';$('#pg').style.width='100%';[...$('#sg').children].forEach(li=>li.className='ok');
+const finish=()=>{$('#mo').hidden=true;$('#ph').textContent='Pesanan sudah selesai';$('#ck').textContent='0:00';$('#pg').style.width='100%';[...$('#sg').children].forEach(li=>li.className='ok');
 $('#pgo').innerHTML='<div class="msg" style="margin:6px 0 14px">Pesananmu siap diantar. Selamat menikmati!</div><button class="btn" id="rt">Beri penilaian →</button>';$('#rt').onclick=()=>go(5);$('#rc').innerHTML=receipt()+orderPhotos()};
 if(st.done){finish();return}
-if(st.dbid){$('#ck').hidden=true;const L={baru:'Pesanan diterima',disiapkan:'Sedang disiapkan',siap:'Siap disajikan',selesai:'Selesai',batal:'Pesanan dibatalkan'};
-const cek=async()=>{if(!$('#ck')){clearInterval(timer);return}const data=await DB.collection('pesanan').doc(st.dbid).get().then(d=>d.exists?d.data():null).catch(()=>null);if(!data||!$('#ck'))return;
-const k=['baru','disiapkan','siap'].indexOf(data.status);$('#ph').textContent=L[data.status];[...$('#sg').children].forEach((li,i)=>li.className=i<k?'ok':i===k?'on':'');$('#pg').style.width=(Math.max(k,0)*50)+'%';
-$('#rc').innerHTML=`<div class="struk wait">Pembayaran: ${data.bayar==='lunas'?'Lunas':'Belum dibayar'}</div>`+orderPhotos();
-if(data.status==='siap'||data.status==='selesai'){clearInterval(timer);if(data.bayar==='lunas')st.paid=st.paid.replace(' (menunggu konfirmasi kasir)','');st.done=true;st.max=5;localStorage.rm=JSON.stringify(st);renderSteps();finish()}};cek();timer=setInterval(cek,5000);return}
 $('#rc').innerHTML='<div class="struk wait">Struk, rincian pesanan, dan nama pembeli akan muncul di sini setelah makanan selesai dibuat.</div>';
-const tick=()=>{if(!$('#ck')){clearInterval(timer);return}const e=Math.min(DUR,(Date.now()-st.t0)/1000),l=Math.ceil(DUR-e);
-$('#ck').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');$('#pg').style.width=(e/DUR*100)+'%';
+const lewat=()=>st.man!=null?st.man:Math.min(DUR,(Date.now()-st.t0)/1000);
+const tick=()=>{if(!$('#ck')){clearInterval(timer);return}const e=lewat(),l=Math.ceil(DUR-e),man=st.man!=null;
+$('#ck').hidden=man;$('#ck').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');$('#pg').style.width=(e/DUR*100)+'%';
+[...$('#mo').children].forEach(b=>b.setAttribute('aria-pressed',(b.dataset.o==='man')===man));
 const a=e<10?0:e<45?1:2;[...$('#sg').children].forEach((li,i)=>li.className=e>=DUR||i<a?'ok':i===a?'on':'');
-if(e>=DUR){clearInterval(timer);st.done=true;st.max=Math.max(st.max,5);renderSteps();finish()}};tick();timer=setInterval(tick,500)}
-function resetAll(){localStorage.removeItem('rm');clearTimeout(st.to);clearInterval(timer);st={step:1,max:1,res:null,cart:{},pay:'cash',paid:null,id:'',t0:0,done:false,rated:false,rate:{food:0,svc:0}};draw()}
+if(man&&!$('#nxt')){$('#pgo').innerHTML='<button class="btn" id="nxt" type="button" style="margin-bottom:8px">Tahap berikutnya →</button>';$('#nxt').onclick=()=>{st.man=[10,45,DUR].find(v=>v>lewat());tick()}}
+if(!man)$('#pgo').innerHTML='';
+if(e>=DUR){clearInterval(timer);st.done=true;st.max=Math.max(st.max,5);renderSteps();finish();
+antarPesanan({meja:st.res.mode==='today'?padz(st.res.table):'',tujuan:st.res.mode==='today'?'':st.res.n,item:'pesananmu'})}};
+$('#mo').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;if(b.dataset.o==='man'){if(st.man==null)st.man=lewat()}else if(st.man!=null){st.t0=Date.now()-st.man*1000;st.man=null}tick()};
+tick();if($('#ck'))timer=setInterval(tick,500)}
+function resetAll(){localStorage.removeItem('rm');clearInterval(timer);st={step:1,max:1,res:null,cart:{},pay:'cash',paid:null,id:'',t0:0,done:false,rated:false,rate:{food:0,svc:0}};draw()}
 function s5(){if(st.rated){$('#flow').innerHTML=`<div class="box"><h3>Terima kasih!</h3><p>Penilaianmu (rasa ${st.rate.food}/5, pelayanan ${st.rate.svc}/5) sudah kami terima. Sampai jumpa di Rumah Maroon.</p><button class="btn" id="again">Pesan lagi</button></div>`;$('#again').onclick=resetAll;return}
 st.rate={food:0,svc:0};
 const stars=k=>`<div class="stars" data-k="${k}">${[1,2,3,4,5].map(n=>`<button type="button" data-v="${n}" aria-label="${n} bintang">★</button>`).join('')}</div>`;
@@ -172,5 +169,4 @@ $('#flow').innerHTML=`<div class="box" id="rb"><h3>Pesananmu sudah siap!</h3><p 
 $('#rb').onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;const w=b.parentElement,v=+b.dataset.v;st.rate[w.dataset.k]=v;[...w.children].forEach((x,i)=>x.classList.toggle('on',i<v))};
 $('#rs').onclick=()=>{if(!st.rate.food||!st.rate.svc){$('#rmg').textContent='Beri bintang untuk kedua penilaian.';return}
 st.rated=true;s5()}}
-try{if(DB&&localStorage.rm)st=JSON.parse(localStorage.rm)}catch(e){}
 draw();
