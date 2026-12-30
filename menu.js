@@ -14,9 +14,16 @@ BARU.forEach(function (m) { ITEMS.push({n:m[0],d:m[1],p:m[2],c:'Makanan'}); IMG[
 var LARIS = ['Kopi Susu Maroon','Nasi Goreng Maroon','Cafe Latte','Spaghetti Bolognese'];
 var PAKET = [['Paket Ngopi Pagi',['Cafe Latte','Croissant Mentega'],55],
 ['Paket Kenyang',['Nasi Goreng Maroon','Teh Tarik'],56],
-['Paket Santai',['Matcha Latte','Kentang Goreng'],54]];
+['Paket Santai',['Matcha Latte','Kentang Goreng'],54],
+['Paket Mie Segar',['Mie Goreng Maroon','Es Teh Manis'],37],
+['Paket Pasta',['Spaghetti Bolognese','Lemon Tea'],53],
+['Paket Nyemil',['Kentang Keju','Es Jeruk'],41],
+['Paket Carbonara',['Fettuccine Carbonara','Air Mineral'],45]];
 PAKET.forEach(function (p) { ITEMS.push({n:p[0],d:p[1].join(' + '),p:p[2],c:'Paket',v:true}); IMG[p[0]] = IMG[p[1][0]]; });
 var WD = {'Espresso':'espresso','Cafe Latte':'kopi_latte','Kopi Susu Maroon':'kopi_susu','V60 Mandailing':'v60','Matcha Latte':'matcha','Teh Tarik':'teh_tarik','Croissant Mentega':'croissant','Nasi Goreng Maroon':'nasi'};
+['Mie Goreng Maroon','Mie Kuah Ayam','Spaghetti Bolognese','Spaghetti Aglio Olio','Fettuccine Carbonara','Penne Arrabbiata'].forEach(function (n) { WD[n] = 'box_mie'; });
+['Kentang Goreng','Kentang Keju','Kentang Sosis','Potato Wedges'].forEach(function (n) { WD[n] = 'kentang'; });
+['Matcha Latte','Teh Tarik','Es Teh Manis','Es Jeruk','Lemon Tea','Air Mineral'].forEach(function (n) { WD[n] = 'gelas'; });
 var find = function (n) { return ITEMS.find(function (i) { return i.n === n; }); };
 var pic = function (n) { return WD[n] ? 'gambar/wadah/' + WD[n] + '.png' : photo(n); };
 

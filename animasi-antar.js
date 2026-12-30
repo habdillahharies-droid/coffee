@@ -41,8 +41,8 @@
     return PIRING + '<path d="M-' + lebar + " -14h" + lebar * 2 + 'l-3 11h-' + (lebar * 2 - 6) + 'z" fill="#fff" stroke="#7a1f2b" stroke-width="1.5"/><ellipse cy="-14" rx="' + lebar + '" ry="2" fill="' + isi + '"/><path class="aa-uap" d="M-2 -18q-4-5 0-9M4 -18q-4-5 0-9" fill="none" stroke="#a08a7a" stroke-width="1.5"/>';
   }
   // foto wadah tiap menu (gambar/wadah). Kentang Goreng belum ada fotonya.
-  var WADAH = [[/matcha/i, "matcha"], [/espresso/i, "espresso"], [/v60/i, "v60"], [/kopi susu/i, "kopi_susu"], [/teh tarik/i, "teh_tarik"], [/croissant/i, "croissant"], [/nasi/i, "nasi"], [/latte|kopi|cappuccino|americano/i, "kopi_latte"]];
-  function wadah(n) { for (var i = 0; i < WADAH.length; i++) if (WADAH[i][0].test(n)) return "gambar/wadah/" + WADAH[i][1] + ".png"; return ""; }
+  var WADAH = [[/^paket/i, ""], [/mie |spaghetti|fettuccine|penne/i, "box_mie"], [/kentang|wedges/i, "kentang"], [/es teh|es jeruk|lemon|air mineral|matcha|teh tarik/i, "gelas"], [/matcha/i, "matcha"], [/espresso/i, "espresso"], [/v60/i, "v60"], [/kopi susu/i, "kopi_susu"], [/teh tarik/i, "teh_tarik"], [/croissant/i, "croissant"], [/nasi/i, "nasi"], [/latte|kopi|cappuccino|americano/i, "kopi_latte"]];
+  function wadah(n) { for (var i = 0; i < WADAH.length; i++) if (WADAH[i][0].test(n)) return WADAH[i][1] ? "gambar/wadah/" + WADAH[i][1] + ".png" : ""; return ""; }
   function foto(n, x, y, w, h, rata) {
     return '<image data-wadah="' + wadah(n).split("/").pop().replace(".png", "") + '" href="' + wadah(n) + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" preserveAspectRatio="' + (rata || "xMidYMax meet") + '"/>';
   }
