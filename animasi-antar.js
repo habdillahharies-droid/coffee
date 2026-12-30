@@ -114,11 +114,12 @@
   }
 
   function mejaAtas(daftar, jml, g1) {
-    var atasN = Math.ceil(jml / 2), sisi = Math.max(atasN, 1), lebar = 540 / sisi;
+    var atasN = Math.ceil(jml / 2), sisi = Math.max(atasN, 1), lebar = Math.min(96, 520 / sisi);
+    var lm = Math.max(230, sisi * lebar + 36), lebihAda = 0;
     var d = Math.min(66, lebar * 0.68), sk = d / 94, so = Math.min(1, lebar / 76);
     var makan = daftar.filter(function (n) { return !adalahMinuman(n); }), minum = daftar.filter(adalahMinuman);
-    var h = '<rect width="600" height="420" rx="14" fill="#f3e3cf"/><rect x="14" y="62" width="572" height="296" rx="22" fill="#6e4527"/>';
-    for (var p = 1; p < 5; p++) h += '<path d="M16 ' + (62 + p * 59) + 'H584" stroke="#54331c" stroke-width="2"/>';
+    var h = '<rect width="600" height="360" rx="14" fill="#f3e3cf"/><rect x="' + (300 - lm / 2) + '" y="66" width="' + lm + '" height="228" rx="20" fill="#6e4527"/>';
+    for (var p = 1; p < 4; p++) h += '<path d="M' + (302 - lm / 2) + " " + (66 + p * 57) + "h" + (lm - 4) + '" stroke="#54331c" stroke-width="2"/>';
     var urut = 0;
     function hidang(x, y, skala, nama) {
       return '<g transform="translate(' + x.toFixed(1) + " " + y.toFixed(1) + ") scale(" + skala.toFixed(2) + ')"><g class="aa-hidang" data-hidang="1" style="animation-delay:' + (urut++ * 0.12).toFixed(2) + 's">' + atasItem(nama) + "</g></g>";
@@ -126,21 +127,21 @@
     for (var i = 0; i < jml; i++) {
       var bawah = i >= atasN, ke = bawah ? i - atasN : i, isi = bawah ? jml - atasN : atasN;
       var x = 300 + (ke - (isi - 1) / 2) * lebar, arah = bawah ? -1 : 1;
-      var yp = bawah ? 312 : 108;
-      h += orangAtas(x, bawah ? 374 : 46, i % 2 === 0 ? g1 : (g1 === "p" ? "l" : "p"), i, bawah, so);
-      h += hidang(x, yp, sk, makan[i] || "");
-      if (minum[i]) h += hidang(x + d * 0.3, yp + arah * d * 0.78, sk * 0.7, minum[i]);
+      var yp = bawah ? 252 : 108;
+      h += orangAtas(x, bawah ? 316 : 44, i % 2 === 0 ? g1 : (g1 === "p" ? "l" : "p"), i, bawah, so);
+      if (makan[i]) h += hidang(x, yp, sk, makan[i]);
+      if (minum[i]) h += makan[i] ? hidang(x + d * 0.3, yp + arah * d * 0.65, sk * 0.7, minum[i]) : hidang(x, yp, sk * 0.85, minum[i]);
     }
     // pesanan lebih dari jumlah orang: ditaruh di tengah meja untuk dinikmati bersama
-    var lebihan = makan.slice(jml).concat(minum.slice(jml)), muat = Math.min(lebihan.length, 9), lw = 540 / Math.max(muat, 1);
-    for (var k = 0; k < muat; k++) h += hidang(300 + (k - (muat - 1) / 2) * Math.min(lw, 70), 210, Math.min(0.55, lw / 110), lebihan[k]);
-    if (lebihan.length > muat) h += '<text x="576" y="215" text-anchor="end" font-size="14" font-weight="700" fill="#fff">+' + (lebihan.length - muat) + "</text>";
-    return '<svg class="aa-atas" viewBox="0 0 600 420" role="img" aria-label="Meja dilihat dari atas dengan ' + jml + ' orang" style="display:none">' + h + "</svg>";
+    var lebihan = makan.slice(jml).concat(minum.slice(jml)), muat = Math.min(lebihan.length, Math.max(1, Math.floor((lm - 50) / 46))), lw = (lm - 30) / Math.max(muat, 1);
+    for (var k = 0; k < muat; k++) h += hidang(300 + (k - (muat - 1) / 2) * Math.min(lw, 60), 180, Math.min(0.45, lw / 110), lebihan[k]);
+    if (lebihan.length > muat) h += '<text x="' + (292 + lm / 2) + '" y="185" text-anchor="end" font-size="14" font-weight="700" fill="#fff">+' + (lebihan.length - muat) + "</text>";
+    return '<svg class="aa-atas" viewBox="0 0 600 360" role="img" aria-label="Meja dilihat dari atas dengan ' + jml + ' orang" style="display:none">' + h + "</svg>";
   }
 
   var CSS = `
   .aa-lapis{position:fixed;inset:0;z-index:9999;background:rgba(20,6,8,.82);display:flex;align-items:center;justify-content:center;padding:12px;box-sizing:border-box;font-family:Jost,system-ui,sans-serif}
-  .aa-kotak{width:100%;max-width:720px;max-height:100%;display:flex;flex-direction:column;background:#2a1217;border:1px solid #d9a35a;border-radius:18px;padding:12px;text-align:center;color:#f3e6d3;box-sizing:border-box}
+  .aa-kotak{width:100%;max-width:560px;max-height:100%;display:flex;flex-direction:column;background:#2a1217;border:1px solid #d9a35a;border-radius:18px;padding:12px;text-align:center;color:#f3e6d3;box-sizing:border-box}
   .aa-kotak svg{width:100%;height:auto;min-height:0;flex:1 1 auto;display:block}
   .aa-teks{font-weight:700;margin:8px 0;min-height:1.4em}
   .aa-tutup{align-self:center;border:0;border-radius:99px;padding:10px 22px;background:#c8871a;color:#22130a;font-weight:700;cursor:pointer}
@@ -183,13 +184,12 @@
       isiAdegan = orang(530, yc - 4, g1, 0) + '<rect x="190" y="' + yc + '" width="400" height="16" rx="5" fill="#8a5a34"/><rect x="200" y="' + (yc + 16) + '" width="380" height="' + (lantai - yc - 16) + '" fill="#6b4226"/>';
       var paket = "";
       if (makan.length) paket += tas(235, yc) + makan.slice(0, 4).map(function (n, k) { return kotak(295 + k * 36, yc, n); }).join("");
-      else paket += tas(235, yc);
-      paket += minum.slice(0, 4).map(function (n, k) { return gelasBungkus(448 + k * 20, yc, n); }).join("");
+            paket += minum.slice(0, 4).map(function (n, k) { return gelasBungkus(448 + k * 20, yc, n); }).join("");
       if (minum.length) paket += '<rect x="436" y="' + (yc - 11) + '" width="' + (Math.min(4, minum.length) * 20 + 4) + '" height="11" rx="2" fill="#b58a57"/>';
       var sisa = Math.max(0, makan.length - 4) + Math.max(0, minum.length - 4);
       isiAdegan += '<g class="aa-item" data-paket="1" style="transform:translateY(-30px)">' + paket + "</g>" +
         (sisa ? '<text x="390" y="' + (yc + 36) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">+' + sisa + " bungkus lagi</text>" : "");
-      nampan = tas(124, 141);
+      nampan = makan.length ? tas(124, 141) : '<g transform="translate(118 146)">' + gelasBungkus(0, 0, minum[0] || "") + "</g>";
     } else {
       var urut = 0;
       for (var b = 0; b < baris; b++) {
@@ -205,11 +205,13 @@
           if (f[0]) isiPiring += '<g transform="translate(' + (x - 8) + " " + (y + 20) + ')"><g class="aa-item" data-item="1"' + tunda + ">" + gambarItem(f[0]) + "</g></g>";
           if (d[0]) isiPiring += '<g transform="translate(' + (x + 19) + " " + (y + 21) + ')"><g class="aa-item" data-item="1"' + tunda + ">" + gambarItem(d[0]) + "</g></g>";
           if (lain) isiPiring += '<text class="aa-item" x="' + (x + 33) + '" y="' + (y + 8) + '" font-size="11" font-weight="700" fill="#7a1f2b">+' + lain + "</text>";
-          depan += '<ellipse data-piring="1" cx="' + (x - 8) + '" cy="' + (y + 19) + '" rx="19" ry="6" fill="#fff" stroke="#b9a58f" stroke-width="1.5"/>' + isiPiring;
+          if (f[0]) depan += '<ellipse data-piring="1" cx="' + (x - 8) + '" cy="' + (y + 19) + '" rx="19" ry="6" fill="#fff" stroke="#b9a58f" stroke-width="1.5"/>';
+          depan += isiPiring;
           if (f[0] || d[0]) depan += '<g class="aa-suap" style="animation-delay:' + (idx % 5) * 0.23 + 's"><g transform="translate(' + (x - 19) + " " + (y + 6) + ')"><path d="M-7 14L0 0" stroke="#e8b48a" stroke-width="6" stroke-linecap="round"/>' +
-            (f[0] ? '<path d="M0 0l9-5" stroke="#777" stroke-width="2"/><circle cx="10" cy="-6" r="2.6" fill="#c9702c"/>' : '<circle r="3.5" fill="#e8b48a"/>') + "</g></g>";
+            (f[0] ? '<path d="M0 0l9-5" stroke="#777" stroke-width="2"/><circle cx="10" cy="-6" r="2.6" fill="#c9702c"/>' : '<g transform="translate(5 2) scale(.7)">' + gambarItem(d[0]) + "</g>") + "</g></g>";
         }
-        isiAdegan += orangnya + '<rect x="190" y="' + y + '" width="400" height="30" rx="6" fill="#8a5a34"/><rect x="190" y="' + (y + 30) + '" width="400" height="5" fill="#6b4226"/>' + depan;
+        var mw = Math.max(170, isi * 80), mx = 390 - mw / 2;
+        isiAdegan += orangnya + '<rect x="' + mx + '" y="' + y + '" width="' + mw + '" height="30" rx="6" fill="#8a5a34"/><rect x="' + mx + '" y="' + (y + 30) + '" width="' + mw + '" height="5" fill="#6b4226"/>' + depan;
       }
     }
 
