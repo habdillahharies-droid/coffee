@@ -111,7 +111,7 @@ const r=st.res,cats=['Semua','Kopi','Non-kopi','Makanan'],id=n=>'q-'+n.replace(/
 $('#flow').innerHTML=`<div class="mwrap"><div><h3 style="font:500 30px var(--serif);margin:0 0 6px">Pilih menu</h3><p class="note" style="margin:0 0 16px">${resText(r)} sudah dicatat. <span id="wast">${waTxt(st.wa)}</span></p>
 <div class="tabs" id="mt">${cats.map(c=>`<button class="tab" type="button" data-t="${c}" aria-pressed="${c===mcat}">${c}</button>`).join('')}</div>
 <div class="mgrid" id="mg"></div></div><aside class="box msum"><h3>Pesanan</h3><div id="ml"></div><div id="mt2"></div><button class="btn" id="nx" style="width:100%;margin-top:16px">Lanjut ke pembayaran</button></aside></div>`;
-const grid=()=>{$('#mg').innerHTML=ITEMS.filter(i=>mcat==='Semua'||i.c===mcat).map(i=>`<div class="card"><div class="ph">${IMG[i.n]?`<img src="gambar/${IMG[i.n]}.jpg" alt="${i.n}" loading="lazy">`:LEAF}</div><div class="cb"><span class="tag">${i.c}</span><b>${i.n}</b><span class="d">${i.d}</span><div class="foot"><span class="price">${rp(i.p)}</span><div class="qty"><button type="button" data-n="${i.n}" data-d="-1" aria-label="Kurangi ${i.n}">−</button><span id="${id(i.n)}">${st.cart[i.n]||0}</span><button type="button" data-n="${i.n}" data-d="1" aria-label="Tambah ${i.n}">+</button></div></div></div></div>`).join('')};
+const grid=()=>{$('#mg').innerHTML=ITEMS.filter(i=>!i.v&&(mcat==='Semua'||i.c===mcat)).map(i=>`<div class="card"><div class="ph">${IMG[i.n]?`<img src="${photo(i.n)}" alt="${i.n}" loading="lazy">`:LEAF}</div><div class="cb"><span class="tag">${i.c}</span><b>${i.n}</b><span class="d">${i.d}</span><div class="foot"><span class="price">${rp(i.p)}</span><div class="qty"><button type="button" data-n="${i.n}" data-d="-1" aria-label="Kurangi ${i.n}">−</button><span id="${id(i.n)}">${st.cart[i.n]||0}</span><button type="button" data-n="${i.n}" data-d="1" aria-label="Tambah ${i.n}">+</button></div></div></div></div>`).join('')};
 const sum=()=>{const t=sub(),rows=Object.entries(st.cart);
 $('#ml').innerHTML=rows.length?rows.map(([n,q])=>`<div class="tot"><span>${q}× ${n}</span><span>${rp(q*ITEMS.find(i=>i.n===n).p)}</span></div>`).join(''):'<p class="note">Belum ada menu dipilih.</p>';
 $('#mt2').innerHTML=t?`<div class="tot"><span>Subtotal</span><span>${rp(t)}</span></div><div class="tot"><span>Pajak 10%</span><span>${rp(t*PPN)}</span></div><div class="tot g"><span>Total</span><span>${rp(total())}</span></div>`:'';
@@ -154,7 +154,8 @@ if(!ok){m.textContent=txt;return}
 m.className='msg';m.textContent='Memproses pembayaran…';$('#pb').disabled=true;
 setTimeout(()=>{st.paid=txt;st.id='RM-'+Date.now().toString().slice(-6);st.t0=st.at=Date.now();st.man=null;sendWA('pesanan','wa2');go(4)},1600)}}
 const DUR=60;
-const photo=n=>IMG[n]?`gambar/${IMG[n]}.jpg`:'';
+const gsrc=v=>'gambar/'+(v.includes('.')?v:v+'.jpg');
+const photo=n=>IMG[n]?gsrc(IMG[n]):'';
 const orderPhotos=()=>`<div class="ordp"><b>Menu yang kamu pesan</b><div class="og">${Object.entries(st.cart).map(([n,q])=>`<figure><div class="ph">${IMG[n]?`<img src="${photo(n)}" alt="${esc(n)}">`:LEAF}</div><figcaption>${esc(n)} <span>×${q}</span></figcaption></figure>`).join('')}</div></div>`;
 const antar=()=>{const r=st.res,hari=r.mode==='today';antarPesanan({nama:r.n,jenis:r.g,bungkus:r.mode==='take',orang:r.mode==='take'?1:r.p,meja:hari?padz(r.table):'',items:Object.entries(st.cart).map(([n,q])=>({n,q}))})};
 function s4(){

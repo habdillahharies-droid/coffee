@@ -1,7 +1,8 @@
 // Vercel Serverless Function: kirim notifikasi WhatsApp otomatis lewat Fonnte.
 // Env di Vercel: FONNTE_TOKEN (token device Fonnte), OWNER_WA (nomor penerima pesanan: pemilik/kasir/dapur,
 // boleh banyak nomor dipisah koma, mis. 6281234567890,6285234567890)
-const MENU = { 'Espresso': 22, 'Cafe Latte': 32, 'Kopi Susu Maroon': 30, 'V60 Mandailing': 35, 'Matcha Latte': 34, 'Teh Tarik': 24, 'Croissant Mentega': 28, 'Nasi Goreng Maroon': 38, 'Kentang Goreng': 25 };
+const MENU = { 'Espresso': 22, 'Cafe Latte': 32, 'Kopi Susu Maroon': 30, 'V60 Mandailing': 35, 'Matcha Latte': 34, 'Teh Tarik': 24, 'Croissant Mentega': 28, 'Nasi Goreng Maroon': 38, 'Kentang Goreng': 25, 'Mie Goreng Maroon': 32, 'Mie Kuah Ayam': 30, 'Spaghetti Bolognese': 40, 'Spaghetti Aglio Olio': 36, 'Fettuccine Carbonara': 42, 'Penne Arrabbiata': 38, 'Paket Ngopi Pagi': 55, 'Paket Kenyang': 56, 'Paket Santai': 54 };
+const harga = (n) => MENU[n.split(' (')[0]] + (/\(Besar/.test(n) ? 6 : 0) + (n.includes('+telur') ? 5 : 0) + (n.includes('+keju') ? 5 : 0);
 const PPN = 0.1;
 const hits = new Map();
 
@@ -33,12 +34,12 @@ function build(b, r, toOwner) {
     if (!toOwner) m += '\n\nSilakan lanjut memilih menu di website. Terima kasih!';
     return m;
   }
-  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 30).map((i) => ({ n: clean(i.n), q: num(i.q, 1, 99, 1) })).filter((i) => MENU[i.n]);
+  const items = (Array.isArray(b.items) ? b.items : []).slice(0, 30).map((i) => ({ n: clean(i.n, 90), q: num(i.q, 1, 99, 1) })).filter((i) => MENU[i.n.split(' (')[0]]);
   if (!items.length) return null;
-  const sub = items.reduce((s, i) => s + i.q * MENU[i.n], 0);
+  const sub = items.reduce((s, i) => s + i.q * harga(i.n), 0);
   m += toOwner ? '' : `Terima kasih, ${r.n}! ${/menunggu/.test(b.paid) ? 'Pesananmu sudah kami terima, silakan bayar di kasir.' : 'Pembayaranmu sudah kami terima.'}\n`;
   m += `\nNo. struk: ${clean(b.id, 20)}\nPembeli: ${r.n}\nNo. HP: ${r.w}\n${detail(r)}\n\n`;
-  m += items.map((i) => `${i.q}x ${i.n} — ${rp(i.q * MENU[i.n])}`).join('\n');
+  m += items.map((i) => `${i.q}x ${i.n} — ${rp(i.q * harga(i.n))}`).join('\n');
   m += `\n\nSubtotal: ${rp(sub)}\nPajak 10%: ${rp(sub * PPN)}\n*Total: ${rp(sub * (1 + PPN))}*\nMetode bayar: ${clean(b.paid, 50)}\nWaktu: ${now}`;
   if (!toOwner) m += '\n\nPesananmu sedang diproses. Selamat menikmati!';
   return m;

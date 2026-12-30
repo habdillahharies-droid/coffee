@@ -96,3 +96,21 @@ input,select,textarea{width:100%;border:0;border-radius:12px;background:#3a3a3ac
   .bar .btn{flex:1}
   .ef-cangkir{bottom:88px!important}
 }
+.work .kotak{border-radius:20px;padding:26px;min-height:180px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;color:var(--text);font:inherit;border:1px solid #d9a35a50;background:linear-gradient(160deg,#6e2a3a,#2a1217);cursor:pointer}
+.work .kotak:nth-child(2){background:linear-gradient(160deg,#5a3a1a,#2a1217)}.work .kotak:nth-child(3){background:linear-gradient(160deg,#3a1a2e,#1a0f12)}.work .kotak:nth-child(4){background:linear-gradient(160deg,#4a1a26,#1a0f12)}
+.work .kotak[aria-pressed=true]{border:2px solid var(--gold-soft)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:16px;margin-top:24px}
+.mk,.paket{background:var(--panel);border:1px solid #d9a35a40;border-radius:14px;padding:12px;color:var(--text);font:inherit;text-align:left}
+.mk{cursor:pointer;display:flex;flex-direction:column}.mk img{width:100%;aspect-ratio:1;object-fit:contain;transition:transform .3s}.mk:hover img{transform:scale(1.08) rotate(-2deg)}.mk span{color:var(--muted);font-size:14px}
+.paket>div,#racik .isi{display:flex;gap:8px}.paket>div img{width:50%;min-width:0;object-fit:contain}
+#racik{width:min(420px,94vw);max-height:92dvh;background:var(--bg2);color:var(--text);border:1px solid var(--line);border-radius:20px;text-align:center}
+#racik::backdrop{background:#000b}#racik svg{width:100%;max-height:260px;overflow:visible}
+#racik .tutup{float:right;background:none;border:0;color:var(--text);font-size:28px;cursor:pointer}
+#racik .tabs{justify-content:center}#racik figure{margin:0;flex:1;min-width:0}#racik figure img{width:100%}
+.atur{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px}.atur span{width:110px;text-align:left}.atur button{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--text);cursor:pointer;font-size:20px}
+.mgrid .ph{cursor:pointer}
+.jatuh{animation:jatuh .55s cubic-bezier(.3,1.5,.5,1) backwards}@keyframes jatuh{from{opacity:0;translate:0 -50px}}
+.tuang{animation:tuang .8s ease-out;transform-origin:100px 194px}@keyframes tuang{from{transform:scaleY(0)}}
+.gambar{stroke-dasharray:1;animation:gambar 1s ease backwards}@keyframes gambar{from{stroke-dashoffset:1}}
+.uap{animation:uap 1.6s ease-in-out infinite}@keyframes uap{50%{opacity:.2;translate:0 -10px}}
+@media (prefers-reduced-motion:reduce){#racik *{animation:none!important}}
