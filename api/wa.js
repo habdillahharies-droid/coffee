@@ -17,17 +17,18 @@ const num = (v, min, max, def) => { const n = parseInt(v, 10); return Number.isF
 const tgl = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T00:00:00').toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Jakarta' }) : '-';
 
 function detail(r) {
-  if (r.mode === 'today') return `Meja: ${pad(num(r.table, 1, 99, 1))} (pesan hari ini)`;
+  if (r.mode === 'take') return 'Bawa pulang (dibungkus)';
+  if (r.mode === 'today') return `Meja: ${pad(num(r.table, 1, 99, 1))} (pesan hari ini)\nJumlah orang: ${num(r.p, 1, 20, 1)}`;
   const days = num(r.days, 1, 10, 1), t = /^\d\d\.\d\d$/.test(r.t) ? r.t : '08.00', dur = num(r.dur, 1, 8, 1);
   return `Tanggal: ${tgl(r.d)}${days > 1 ? ` (${days} hari berturut-turut)` : ''}\nJam: ${t}–${pad(parseInt(t, 10) + dur)}.00 (${dur} jam/hari)\nJumlah orang: ${num(r.p, 1, 20, 1)}`;
 }
 
 function build(b, r, toOwner) {
-  const head = toOwner ? '*[RUMAH MAROON] ' + (b.event === 'pesanan' ? 'PESANAN BARU*' : 'RESERVASI BARU*') : '*RUMAH MAROON*';
+  const head = toOwner ? '*[RUMAH MAROON] ' + (b.event === 'pesanan' ? 'PESANAN BARU*' : (r.mode === 'take' ? 'PELANGGAN BAWA PULANG*' : 'RESERVASI BARU*')) : '*RUMAH MAROON*';
   const now = new Date().toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' });
   let m = `${head}\n`;
   if (b.event === 'reservasi') {
-    m += toOwner ? '' : `Halo ${r.n}, reservasimu sudah kami terima.\n`;
+    m += toOwner ? '' : `Halo ${r.n}, ${r.mode === 'take' ? 'datamu' : 'reservasimu'} sudah kami terima.\n`;
     m += `\nNama: ${r.n}\nNo. HP: ${r.w}\n${detail(r)}\n\nDicatat: ${now}`;
     if (!toOwner) m += '\n\nSilakan lanjut memilih menu di website. Terima kasih!';
     return m;
@@ -68,7 +69,7 @@ module.exports = async (req, res) => {
   if (b.event !== 'reservasi' && b.event !== 'pesanan') return res.status(400).json({ ok: false, error: 'Event tidak valid' });
   const rr = b.res || {}, cust = phone(rr.w);
   if (!cust || !clean(rr.n)) return res.status(400).json({ ok: false, error: 'Nama atau nomor HP tidak valid' });
-  const r = { mode: rr.mode === 'adv' ? 'adv' : 'today', n: clean(rr.n, 40), w: '0' + cust.slice(2), table: rr.table, d: rr.d, days: rr.days, t: rr.t, dur: rr.dur, p: rr.p };
+  const r = { mode: ['adv', 'take'].includes(rr.mode) ? rr.mode : 'today', n: clean(rr.n, 40), w: '0' + cust.slice(2), table: rr.table, d: rr.d, days: rr.days, t: rr.t, dur: rr.dur, p: rr.p };
   const mOwner = build(b, r, true), mCust = build(b, r, false);
   if (!mOwner) return res.status(400).json({ ok: false, error: 'Pesanan kosong' });
   try {

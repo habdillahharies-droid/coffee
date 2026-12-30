@@ -27,7 +27,7 @@ function draw(){clearInterval(timer);renderSteps();[0,s1,s2,s3,s4,s5][st.step]()
 const lines=()=>Object.entries(st.cart).map(([n,q])=>`<div class="tot"><span>${q}× ${n}</span><span>${rp(q*ITEMS.find(i=>i.n===n).p)}</span></div>`).join('')+`<div class="tot"><span>Subtotal</span><span>${rp(sub())}</span></div><div class="tot"><span>Pajak restoran 10%</span><span>${rp(sub()*PPN)}</span></div><div class="tot g"><span>Total</span><span>${rp(total())}</span></div>`;
 const receipt=()=>{const r=st.res,row=(a,b)=>`<div class="sk-r"><span>${a}</span><b>${b}</b></div>`;
 return `<div class="struk"><div class="sk-h"><b>RUMAH MAROON</b>Jl. Kopi No. 12, Medan</div>${row('No. struk',st.id)}${row('Pembeli',esc(r.n))}
-${r.mode==='today'?row('Meja',padz(r.table)):row('Reservasi',r.days+' hari mulai '+tgl(r.d))}${row('Waktu',new Date(st.at||Date.now()).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}))}<hr>
+${r.mode==='take'?row('Pesanan','Bawa pulang'):r.mode==='today'?row('Meja',padz(r.table)):row('Reservasi',r.days+' hari mulai '+tgl(r.d))}${row('Waktu',new Date(st.at||Date.now()).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}))}<hr>
 ${Object.entries(st.cart).map(([n,q])=>`<div class="sk-r"><span>${q}× ${n}</span><span>${rp(q*ITEMS.find(i=>i.n===n).p)}</span></div>`).join('')}<hr>
 <div class="sk-r"><span>Subtotal</span><span>${rp(sub())}</span></div><div class="sk-r"><span>Pajak 10%</span><span>${rp(sub()*PPN)}</span></div><div class="sk-r sk-t"><span>TOTAL</span><span>${rp(total())}</span></div><hr>
 ${row('Bayar',esc(st.paid))}<div class="sk-h" style="margin:12px 0 0">Terima kasih, ${esc(r.n)}!</div></div>`};
@@ -38,20 +38,35 @@ const tgl=d=>new Date(d+'T00:00').toLocaleDateString('id-ID',{weekday:'long',day
 const TABLES=12,MAXPAX=20,MAXRES=10,CLOSE=22;
 const addD=(d,n)=>{const t=new Date(d+'T00:00');t.setDate(t.getDate()+n);return iso(t)};
 const padz=n=>String(n).padStart(2,'0');
-const who=()=>st.res.mode==='today'?st.res.n+' · Meja '+padz(st.res.table):st.res.n;
-const resText=r=>r.mode==='today'?`${esc(r.n)} · Meja ${padz(r.table)} · pesan hari ini`:`Reservasi ${esc(r.n)} · ${r.days>1?tgl(r.d)+' sampai '+tgl(addD(r.d,r.days-1))+' ('+r.days+' hari)':tgl(r.d)} · ${r.t}–${padz(parseInt(r.t)+r.dur)}.00 · ${r.p} orang`;
-const modeTabs=m=>`<div class="tabs" id="md"><button class="tab" type="button" data-m="today" aria-pressed="${m==='today'}">Pesan hari ini</button><button class="tab" type="button" data-m="adv" aria-pressed="${m==='adv'}">Pesan jauh hari</button></div>`;
+const who=()=>st.res.mode==='take'?st.res.n+' · Bawa pulang':st.res.mode==='today'?st.res.n+' · Meja '+padz(st.res.table):st.res.n;
+const resText=r=>r.mode==='take'?`${esc(r.n)} · bawa pulang`:r.mode==='today'?`${esc(r.n)} · Meja ${padz(r.table)} · ${r.p} orang · pesan hari ini`:`Reservasi ${esc(r.n)} · ${r.days>1?tgl(r.d)+' sampai '+tgl(addD(r.d,r.days-1))+' ('+r.days+' hari)':tgl(r.d)} · ${r.t}–${padz(parseInt(r.t)+r.dur)}.00 · ${r.p} orang`;
+const modeTabs=m=>`<div class="tabs" id="md"><button class="tab" type="button" data-m="today" aria-pressed="${m==='today'}">Pesan hari ini</button><button class="tab" type="button" data-m="adv" aria-pressed="${m==='adv'}">Pesan jauh hari</button><button class="tab" type="button" data-m="take" aria-pressed="${m==='take'}">Bawa pulang</button></div>`;
 function bindModes(){$('#md').onclick=e=>{const b=e.target.closest('[data-m]');if(!b)return;const f=$('#res');
-if(f&&f.elements.w)st.draft={n:f.elements.n.value,w:f.elements.w.value};st.mode=b.dataset.m;s1()}}
+if(f&&f.elements.w)st.draft={n:f.elements.n.value,w:f.elements.w.value,g:f.elements.g.value,p:f.elements.p?f.elements.p.value:''};st.mode=b.dataset.m;s1()}}
 function s1(){
-if(st.paid){$('#flow').innerHTML=`<div class="box"><h3>Reservasi meja</h3><p>${resText(st.res)}</p><p class="note">Reservasi sudah tercatat dan pesanan sudah dibayar, jadi tidak bisa diubah.</p></div>`;return}
+if(st.paid){$('#flow').innerHTML=`<div class="box"><h3>${st.res.mode==='take'?'Bawa pulang':'Reservasi meja'}</h3><p>${resText(st.res)}</p><p class="note">Reservasi sudah tercatat dan pesanan sudah dibayar, jadi tidak bisa diubah.</p></div>`;return}
 const today=iso(new Date()),tom=addD(today,1),last=addD(today,MAXDAYS),mode=st.mode||'today',dr=st.draft||(st.res&&st.res.mode===mode?st.res:{});
+if(mode==='take'){
+$('#flow').innerHTML=`<form class="box" id="res" novalidate><h3>Bawa pulang</h3>${modeTabs(mode)}
+<div class="info">Pesananmu dibungkus, lalu diambil di kasir.</div>
+<div class="pd">
+<label>Nama pelanggan<input name="n" autocomplete="name" value="${esc(dr.n||'')}" required></label>
+<label>Nomor HP<input name="w" type="tel" inputmode="tel" autocomplete="tel" value="${esc(dr.w||'')}" required></label>
+<label>Karakter di animasi<select name="g"><option value="">Otomatis dari nama</option><option value="p"${dr.g==='p'?' selected':''}>Perempuan</option><option value="l"${dr.g==='l'?' selected':''}>Laki-laki</option></select></label>
+<button class="btn" type="submit">Lanjut pilih menu</button><div class="msg err" id="rmsg" role="status"></div></div></form>`;
+bindModes();
+$('#res').onsubmit=e=>{e.preventDefault();const E=e.target.elements;
+if(!E.n.value.trim()||!E.w.value.trim()){$('#rmsg').textContent='Isi nama pelanggan dan nomor HP.';return}
+st.res={mode:'take',n:E.n.value.trim(),w:E.w.value.trim(),g:E.g.value};st.draft=null;sendWA('reservasi','wa');go(2)};
+return}
 if(mode==='today'){
 $('#flow').innerHTML=`<form class="box" id="res" novalidate><h3>Reservasi meja</h3>${modeTabs(mode)}
 <div class="info"><b>Hari ini</b> · ${tgl(today)}<br>Isi data dirimu dan pilih nomor meja yang kamu tempati, lalu lanjut memilih menu.</div>
 <div class="pd">
 <label>Nama pelanggan<input name="n" autocomplete="name" value="${esc(dr.n||'')}" required></label>
 <label>Nomor HP<input name="w" type="tel" inputmode="tel" autocomplete="tel" value="${esc(dr.w||'')}" required></label>
+<label>Karakter di animasi<select name="g"><option value="">Otomatis dari nama</option><option value="p"${dr.g==='p'?' selected':''}>Perempuan</option><option value="l"${dr.g==='l'?' selected':''}>Laki-laki</option></select></label>
+<label>Jumlah orang yang datang<select name="p">${Array.from({length:MAXPAX},(_,i)=>`<option value="${i+1}"${+dr.p===i+1?' selected':''}>${i+1} orang</option>`).join('')}</select></label>
 <div style="color:var(--gold-soft);font-size:15px">Nomor meja</div>
 <div class="tbl" id="tb">${Array.from({length:TABLES},(_,i)=>`<button class="tab" type="button" data-t="${i+1}" aria-pressed="${st.table===i+1}">${i+1}</button>`).join('')}</div>
 <button class="btn" type="submit">Lanjut pilih menu</button><div class="msg err" id="rmsg" role="status"></div></div></form>`;
@@ -60,13 +75,14 @@ $('#tb').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;st.table=
 $('#res').onsubmit=e=>{e.preventDefault();const E=e.target.elements,m=$('#rmsg');
 if(!E.n.value.trim()||!E.w.value.trim()){m.textContent='Isi nama pelanggan dan nomor HP.';return}
 if(!st.table){m.textContent='Pilih nomor meja dulu.';return}
-st.res={mode:'today',n:E.n.value.trim(),w:E.w.value.trim(),table:st.table};st.draft=null;sendWA('reservasi','wa');go(2)};
+st.res={mode:'today',n:E.n.value.trim(),w:E.w.value.trim(),g:E.g.value,p:+E.p.value,table:st.table};st.draft=null;sendWA('reservasi','wa');go(2)};
 return}
 $('#flow').innerHTML=`<form class="box" id="res" novalidate><h3>Reservasi jauh hari</h3>${modeTabs(mode)}
 <div class="info"><b>Pemesanan jauh hari</b><br>Tanggal pesan bisa dipilih <b>mulai ${tgl(tom)}</b> sampai <b>${tgl(last)}</b>. Pemesanan terakhir pada tanggal <b>${tgl(last)}</b> pukul <b>${LASTSLOT}</b>. Reservasi berturut-turut maksimal <b>${MAXRES} hari</b>.</div>
 <div class="pd">
 <label>Nama<input name="n" autocomplete="name" value="${esc(dr.n||'')}" required></label>
 <label>Nomor telepon<input name="w" type="tel" inputmode="tel" autocomplete="tel" value="${esc(dr.w||'')}" required></label>
+<label>Karakter di animasi<select name="g"><option value="">Otomatis dari nama</option><option value="p"${dr.g==='p'?' selected':''}>Perempuan</option><option value="l"${dr.g==='l'?' selected':''}>Laki-laki</option></select></label>
 <div class="two"><label>Tanggal pesan (hari pertama)<input name="d" type="date" min="${tom}" max="${last}" value="${esc(dr.d||'')}" required></label>
 <label>Jam datang<select name="t">${SLOTS.map(x=>`<option>${x}</option>`).join('')}</select></label></div>
 <div class="two"><label>Jumlah orang<select name="p">${Array.from({length:MAXPAX},(_,i)=>`<option value="${i+1}">${i+1} orang</option>`).join('')}</select></label>
@@ -85,7 +101,7 @@ E.t.onchange=()=>{fillDur();upd()};['d','days','dur','p'].forEach(k=>E[k].onchan
 f.onsubmit=e=>{e.preventDefault();const m=$('#rmsg'),d=E.d.value;
 if(!E.n.value.trim()||!E.w.value.trim()||!d){m.textContent='Lengkapi nama, nomor telepon, dan tanggal.';return}
 if(d<tom||d>last){m.textContent='Tanggal pesan harus antara '+tgl(tom)+' dan '+tgl(last)+'.';return}
-st.res={mode:'adv',n:E.n.value.trim(),w:E.w.value.trim(),d,days:+E.days.value,t:E.t.value,dur:+E.dur.value,p:+E.p.value};st.draft=null;sendWA('reservasi','wa');go(2)}}
+st.res={mode:'adv',n:E.n.value.trim(),w:E.w.value.trim(),g:E.g.value,d,days:+E.days.value,t:E.t.value,dur:+E.dur.value,p:+E.p.value};st.draft=null;sendWA('reservasi','wa');go(2)}}
 ITEMS.forEach((i,k)=>i.c=k<4?'Kopi':k<6?'Non-kopi':'Makanan');
 const IMG={'Espresso':'espresso','V60 Mandailing':'v60','Cafe Latte':'lattee','Kopi Susu Maroon':'kopsu','Matcha Latte':'matcha','Teh Tarik':'teh_tarik','Croissant Mentega':'croissant','Nasi Goreng Maroon':'nasgor','Kentang Goreng':'kentang_goreng'};
 const LEAF='<svg viewBox="0 0 200 260" fill="none" stroke="currentColor" stroke-width="6" aria-hidden="true"><path d="M100 250V40M100 70c-30-4-50-24-52-52 30 0 50 22 52 52zM100 70c30-4 50-24 52-52-30 0-50 22-52 52zM100 140c-36 0-58-20-62-48 36 0 58 20 62 48zM100 140c36 0 58-20 62-48-36 0-58 20-62 48z"/></svg>';
@@ -140,12 +156,13 @@ setTimeout(()=>{st.paid=txt;st.id='RM-'+Date.now().toString().slice(-6);st.t0=st
 const DUR=60;
 const photo=n=>IMG[n]?`gambar/${IMG[n]}.jpg`:'';
 const orderPhotos=()=>`<div class="ordp"><b>Menu yang kamu pesan</b><div class="og">${Object.entries(st.cart).map(([n,q])=>`<figure><div class="ph">${IMG[n]?`<img src="${photo(n)}" alt="${esc(n)}">`:LEAF}</div><figcaption>${esc(n)} <span>×${q}</span></figcaption></figure>`).join('')}</div></div>`;
+const antar=()=>{const r=st.res,hari=r.mode==='today';antarPesanan({nama:r.n,jenis:r.g,bungkus:r.mode==='take',orang:r.mode==='take'?1:r.p,meja:hari?padz(r.table):'',items:Object.entries(st.cart).map(([n,q])=>({n,q}))})};
 function s4(){
 $('#flow').innerHTML=`<div class="pwrap"><div class="box"><h3 id="ph">Pesanan sedang diproses</h3><p class="note" style="margin:0">Struk ${st.id} · ${esc(st.paid)} · ${rp(total())} · ${esc(who())}</p>
 <div class="tabs" id="mo" style="margin:14px 0 6px"><button class="tab" type="button" data-o="auto">Otomatis</button><button class="tab" type="button" data-o="man">Manual</button></div><div class="clock" id="ck">1:00</div><div class="prog"><i id="pg"></i></div>
-<ul class="stg" id="sg"><li>Pesanan diterima dapur</li><li>Barista dan koki menyiapkan</li><li>Plating dan siap diantar</li></ul><div id="pgo"></div><p class="note" id="wast2">${waTxt(st.wa2)}</p></div><aside id="rc"></aside></div>`;
+<ul class="stg" id="sg"><li>Pesanan diterima dapur</li><li>Barista dan koki menyiapkan</li><li>${st.res.mode==='take'?'Dikemas dan siap diambil':'Plating dan siap diantar'}</li></ul><div id="pgo"></div><p class="note" id="wast2">${waTxt(st.wa2)}</p></div><aside id="rc"></aside></div>`;
 const finish=()=>{$('#mo').hidden=true;$('#ph').textContent='Pesanan sudah selesai';$('#ck').textContent='0:00';$('#pg').style.width='100%';[...$('#sg').children].forEach(li=>li.className='ok');
-$('#pgo').innerHTML='<div class="msg" style="margin:6px 0 14px">Pesananmu siap diantar. Selamat menikmati!</div><button class="btn" id="rt">Beri penilaian →</button>';$('#rt').onclick=()=>go(5);$('#rc').innerHTML=receipt()+orderPhotos()};
+$('#pgo').innerHTML='<div class="msg" style="margin:6px 0 14px">'+(st.res.mode==='take'?'Paketmu siap diambil.':'Pesananmu siap diantar. Selamat menikmati!')+'</div><button class="btn" id="rt">Beri penilaian →</button> <button class="btn ghost" id="lg" type="button">Lihat antaran lagi</button>';$('#rt').onclick=()=>go(5);$('#lg').onclick=antar;$('#rc').innerHTML=receipt()+orderPhotos()};
 if(st.done){finish();return}
 $('#rc').innerHTML='<div class="struk wait">Struk, rincian pesanan, dan nama pembeli akan muncul di sini setelah makanan selesai dibuat.</div>';
 const lewat=()=>st.man!=null?st.man:Math.min(DUR,(Date.now()-st.t0)/1000);
@@ -156,7 +173,7 @@ const a=e<10?0:e<45?1:2;[...$('#sg').children].forEach((li,i)=>li.className=e>=D
 if(man&&!$('#nxt')){$('#pgo').innerHTML='<button class="btn" id="nxt" type="button" style="margin-bottom:8px">Tahap berikutnya →</button>';$('#nxt').onclick=()=>{st.man=[10,45,DUR].find(v=>v>lewat());tick()}}
 if(!man)$('#pgo').innerHTML='';
 if(e>=DUR){clearInterval(timer);st.done=true;st.max=Math.max(st.max,5);renderSteps();finish();
-antarPesanan({meja:st.res.mode==='today'?padz(st.res.table):'',tujuan:st.res.mode==='today'?'':st.res.n,item:'pesananmu'})}};
+antar()}};
 $('#mo').onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;if(b.dataset.o==='man'){if(st.man==null)st.man=lewat()}else if(st.man!=null){st.t0=Date.now()-st.man*1000;st.man=null}tick()};
 tick();if($('#ck'))timer=setInterval(tick,500)}
 function resetAll(){localStorage.removeItem('rm');clearInterval(timer);st={step:1,max:1,res:null,cart:{},pay:'cash',paid:null,id:'',t0:0,done:false,rated:false,rate:{food:0,svc:0}};draw()}
