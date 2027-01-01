@@ -60,7 +60,7 @@
     return PIRING + '<circle cy="-8" r="6" fill="#c99a6b"/>';
   }
 
-  function adalahMinuman(n) { return /espresso|latte|v60|kopi|teh|cappuccino|americano/i.test(n); }
+  function adalahMinuman(n) { return /espresso|latte|v60|kopi|teh|cappuccino|americano|lemon tea|es jeruk|air mineral/i.test(n); }
   function kotak(x, y, n) {
     var label = /nasi/i.test(n) ? "NASI" : /croissant/i.test(n) ? "ROTI" : /kentang/i.test(n) ? "KENTANG" : "MENU";
     return '<g transform="translate(' + x + " " + y + ')" data-kotak="1"><path d="M-16 -26l4-7h24l4 7z" fill="#e0bd8f" stroke="#8d6440"/><path d="M-16 -26h32l-2 26h-28z" fill="#c89b6a" stroke="#8d6440"/><rect x="-14" y="-18" width="28" height="10" fill="#fff"/><text y="-10.5" text-anchor="middle" font-size="6.5" font-weight="700" fill="#7a1f2b">' + label + "</text></g>";
@@ -268,23 +268,9 @@
       isiAdegan + pelayan +
       '<text class="aa-label" x="390" y="' + (tinggi - 12) + '" text-anchor="middle" font-size="14" font-weight="700" fill="#fff"></text></svg>' +
       '<div class="aa-teks" aria-live="polite"></div><button type="button" class="aa-ganti" hidden></button><button type="button" class="aa-tutup">Lewati</button></div>';
-    el.querySelector("svg").insertAdjacentHTML("afterend", bungkus
-      ? '<svg class="aa-atas" viewBox="0 0 360 340" role="img" aria-label="Paket bawa pulang Rumah Maroon" style="display:none"><rect width="360" height="340" rx="14" fill="#f3e3cf"/><ellipse cx="180" cy="290" rx="150" ry="14" fill="#d9c2a3"/><g class="aa-hidang">' + paket(daftar) + "</g></svg>"
-      : mejaAtas(daftar, jml, g1));
+    el.querySelector("svg").insertAdjacentHTML("afterend", '<div class="aa-atas mkn" style="display:none"></div>');
     var hp = window.innerWidth < 600;
-    if (hp) {
-      el.classList.add("aa-hp");
-      var sv = el.querySelectorAll("svg");
-      sv[0].setAttribute("viewBox", "40 0 560 " + tinggi);
-      if (!bungkus) {
-        var g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-        g.setAttribute("transform", "translate(360 0) rotate(90)");
-        g.setAttribute("class", "aa-putar");
-        while (sv[1].firstChild) g.appendChild(sv[1].firstChild);
-        sv[1].appendChild(g);
-        sv[1].setAttribute("viewBox", "0 0 360 600");
-      }
-    }
+    if (hp) { el.classList.add("aa-hp"); el.querySelector("svg").setAttribute("viewBox", "40 0 560 " + tinggi); }
     document.body.appendChild(el);
 
     var teks = el.querySelector(".aa-teks"), tombol = el.querySelector(".aa-tutup");
@@ -295,9 +281,10 @@
     el.classList.add("aa-jalan", "aa-bergerak");
     var ganti = el.querySelector(".aa-ganti"), tm2;
     function lihat(atasKah) {
-      var s = el.querySelectorAll("svg");
-      s[0].style.display = atasKah ? "none" : ""; s[1].style.display = atasKah ? "" : "none";
-      ganti.textContent = atasKah ? "Lihat pelanggan" : bungkus ? "Lihat paket" : "Lihat meja dari atas";
+      var s = el.querySelector("svg"), d = el.querySelector(".mkn");
+      s.style.display = atasKah ? "none" : ""; d.style.display = atasKah ? "" : "none";
+      if (atasKah) Makan(d, o.items || [], bungkus);
+      ganti.textContent = atasKah ? "Lihat pelanggan" : "Lihat pesanan dari atas";
       ganti.onclick = function () { lihat(!atasKah); };
     }
     var tm = setTimeout(function () {
@@ -305,7 +292,7 @@
       el.classList.add("aa-sampai");
       teks.textContent = bungkus ? "Paketmu sudah siap dibawa pulang. Terima kasih, " + (o.nama || "") + "!" : "Pesanan sudah ada di meja. Selamat menikmati, " + (o.nama || "") + "!";
       tombol.textContent = bungkus ? "Ambil paket" : "Terima pesanan";
-      ganti.hidden = false; lihat(false); tm2 = setTimeout(function () { lihat(true); }, hp || bungkus ? 2000 : 3000); ganti.onclick = function () { clearTimeout(tm2); lihat(true); };
+      ganti.hidden = false; lihat(false); tm2 = setTimeout(function () { lihat(true); }, 1500); ganti.onclick = function () { clearTimeout(tm2); lihat(true); };
       if (hp) rayakan(el);
     }, 3600);
     tombol.onclick = function () { clearTimeout(tm); clearTimeout(tm2); el.remove(); if (o.selesai) o.selesai(); };

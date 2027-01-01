@@ -30,7 +30,7 @@ return `<div class="struk"><div class="sk-h"><b>RUMAH MAROON</b>Jl. Kopi No. 12,
 ${r.mode==='take'?row('Pesanan','Bawa pulang'):r.mode==='today'?row('Meja',padz(r.table)):row('Reservasi',r.days+' hari mulai '+tgl(r.d))}${row('Waktu',new Date(st.at||Date.now()).toLocaleString('id-ID',{dateStyle:'medium',timeStyle:'short'}))}<hr>
 ${Object.entries(st.cart).map(([n,q])=>`<div class="sk-r"><span>${q}× ${n}</span><span>${rp(q*ITEMS.find(i=>i.n===n).p)}</span></div>`).join('')}<hr>
 <div class="sk-r"><span>Subtotal</span><span>${rp(sub())}</span></div><div class="sk-r"><span>Pajak 10%</span><span>${rp(sub()*PPN)}</span></div><div class="sk-r sk-t"><span>TOTAL</span><span>${rp(total())}</span></div><hr>
-${row('Bayar',esc(st.paid))}<div class="sk-h" style="margin:12px 0 0">Terima kasih, ${esc(r.n)}!</div></div>`};
+${row('Bayar',esc(st.paid))}${st.uang?`<div class="sk-r sk-uang"><span>Uang dibayar</span><b>${rp(st.uang/1000)}</b></div>`:''}${st.kembali>0?`<div class="sk-r sk-kembali"><span>Kembalian</span><b>${rp(st.kembali/1000)}</b></div>`:''}<div class="sk-h" style="margin:12px 0 0">Terima kasih, ${esc(r.n)}!</div></div>`};
 $('#steps').onclick=e=>{const b=e.target.closest('[data-s]');if(b)nav(+b.dataset.s)};
 const SLOTS=['08.00','10.00','12.00','14.00','16.00','18.00','20.00'],MAXDAYS=30,LASTSLOT='20.00';
 const iso=d=>{const t=new Date(d);t.setMinutes(t.getMinutes()-t.getTimezoneOffset());return t.toISOString().slice(0,10)};
@@ -142,25 +142,25 @@ else pd.innerHTML=`<label>Nomor HP ${PAYS.find(p=>p[0]===k)[1]}<input id="ph" ty
 detail();
 $('#pm').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;st.pay=b.dataset.k;$('#pmsg').textContent='';s3()};
 $('#pd').onclick=e=>{const b=e.target.closest('[data-c]');if(b){$('#cash').value=b.dataset.c;$('#cash').dispatchEvent(new Event('input'))}};
-$('#pd').oninput=e=>{if(e.target.id==='cash'){const v=+e.target.value,c=v-Math.round(t*1000);$('#chg').textContent=v?(c>=0?'Kembalian '+rp(c/1000):'Kurang '+rp(-c/1000)):''}
+$('#pd').oninput=e=>{if(e.target.id==='cash'){const v=+e.target.value,c=v-Math.round(t*1000);$('#chg').textContent=v?(c===0?'Uang pas':c>0?'Kembalian '+rp(c/1000):'Kurang '+rp(-c/1000)):''}
 if(e.target.id==='cn')e.target.value=e.target.value.replace(/\D/g,'').slice(0,16).replace(/(.{4})/g,'$1 ').trim()};
 $('#bk').onclick=()=>go(2);
 $('#pb').onclick=()=>{const k=st.pay,m=$('#pmsg');let ok=true,txt='';
-if(k==='cash'){const v=+$('#cash').value;if(v<Math.round(t*1000)){ok=false;txt='Uang yang diterima kurang dari total.'}else txt='Tunai · kembalian '+rp((v-Math.round(t*1000))/1000)}
+if(k==='cash'){const v=+$('#cash').value;if(v<Math.round(t*1000)){ok=false;txt='Uang yang diterima kurang dari total.'}else txt='Tunai'}
 else if(k==='debit'){if($('#cn').value.replace(/\s/g,'').length<16||!/^\d{6}$/.test($('#pin').value)){ok=false;txt='Isi 16 digit kartu dan PIN 6 digit.'}else txt='Debit '+$('#bank').value}
 else if(k==='qris')txt='QRIS';
 else{if(!/^08\d{8,11}$/.test($('#ph').value.replace(/\D/g,''))){ok=false;txt='Masukkan nomor HP yang valid (08xxxxxxxxxx).'}else txt=PAYS.find(p=>p[0]===k)[1]}
 if(!ok){m.textContent=txt;return}
-m.className='msg';m.textContent='Memproses pembayaran…';$('#pb').disabled=true;
+st.uang=k==='cash'?+$('#cash').value:0;st.kembali=st.uang?st.uang-Math.round(t*1000):0;m.className='msg';m.textContent='Memproses pembayaran…';$('#pb').disabled=true;
 setTimeout(()=>{st.paid=txt;st.id='RM-'+Date.now().toString().slice(-6);st.t0=st.at=Date.now();st.man=null;sendWA('pesanan','wa2');go(4)},1600)}}
-const DUR=60;
+const DUR=10;
 const gsrc=v=>'gambar/'+(v.includes('.')?v:v+'.jpg');
 const photo=n=>IMG[n]?gsrc(IMG[n]):'';
 const orderPhotos=()=>`<div class="ordp"><b>Menu yang kamu pesan</b><div class="og">${Object.entries(st.cart).map(([n,q])=>`<figure><div class="ph">${IMG[n]?`<img src="${photo(n)}" alt="${esc(n)}">`:LEAF}</div><figcaption>${esc(n)} <span>×${q}</span></figcaption></figure>`).join('')}</div></div>`;
 const antar=()=>{const r=st.res,hari=r.mode==='today';antarPesanan({nama:r.n,jenis:r.g,bungkus:r.mode==='take',orang:r.mode==='take'?1:r.p,meja:hari?padz(r.table):'',items:Object.entries(st.cart).map(([n,q])=>({n,q}))})};
 function s4(){
 $('#flow').innerHTML=`<div class="pwrap"><div class="box"><h3 id="ph">Pesanan sedang diproses</h3><p class="note" style="margin:0">Struk ${st.id} · ${esc(st.paid)} · ${rp(total())} · ${esc(who())}</p>
-<div class="tabs" id="mo" style="margin:14px 0 6px"><button class="tab" type="button" data-o="auto">Otomatis</button><button class="tab" type="button" data-o="man">Manual</button></div><div class="clock" id="ck">1:00</div><div class="prog"><i id="pg"></i></div>
+<div class="tabs" id="mo" style="margin:14px 0 6px"><button class="tab" type="button" data-o="auto">Otomatis</button><button class="tab" type="button" data-o="man">Manual</button></div><div class="clock" id="ck">0:10</div><div class="prog"><i id="pg"></i></div>
 <ul class="stg" id="sg"><li>Pesanan diterima dapur</li><li>Barista dan koki menyiapkan</li><li>${st.res.mode==='take'?'Dikemas dan siap diambil':'Plating dan siap diantar'}</li></ul><div id="pgo"></div><p class="note" id="wast2">${waTxt(st.wa2)}</p></div><aside id="rc"></aside></div>`;
 const finish=()=>{$('#mo').hidden=true;$('#ph').textContent='Pesanan sudah selesai';$('#ck').textContent='0:00';$('#pg').style.width='100%';[...$('#sg').children].forEach(li=>li.className='ok');
 $('#pgo').innerHTML='<div class="msg" style="margin:6px 0 14px">'+(st.res.mode==='take'?'Paketmu siap diambil.':'Pesananmu siap diantar. Selamat menikmati!')+'</div><button class="btn" id="rt">Beri penilaian →</button> <button class="btn ghost" id="lg" type="button">Lihat antaran lagi</button>';$('#rt').onclick=()=>go(5);$('#lg').onclick=antar;$('#rc').innerHTML=receipt()+orderPhotos()};
@@ -170,8 +170,8 @@ const lewat=()=>st.man!=null?st.man:Math.min(DUR,(Date.now()-st.t0)/1000);
 const tick=()=>{if(!$('#ck')){clearInterval(timer);return}const e=lewat(),l=Math.ceil(DUR-e),man=st.man!=null;
 $('#ck').hidden=man;$('#ck').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0');$('#pg').style.width=(e/DUR*100)+'%';
 [...$('#mo').children].forEach(b=>b.setAttribute('aria-pressed',(b.dataset.o==='man')===man));
-const a=e<10?0:e<45?1:2;[...$('#sg').children].forEach((li,i)=>li.className=e>=DUR||i<a?'ok':i===a?'on':'');
-if(man&&!$('#nxt')){$('#pgo').innerHTML='<button class="btn" id="nxt" type="button" style="margin-bottom:8px">Tahap berikutnya →</button>';$('#nxt').onclick=()=>{st.man=[10,45,DUR].find(v=>v>lewat());tick()}}
+const a=e<2?0:e<7?1:2;[...$('#sg').children].forEach((li,i)=>li.className=e>=DUR||i<a?'ok':i===a?'on':'');
+if(man&&!$('#nxt')){$('#pgo').innerHTML='<button class="btn" id="nxt" type="button" style="margin-bottom:8px">Tahap berikutnya →</button>';$('#nxt').onclick=()=>{st.man=[2,7,DUR].find(v=>v>lewat());tick()}}
 if(!man)$('#pgo').innerHTML='';
 if(e>=DUR){clearInterval(timer);st.done=true;st.max=Math.max(st.max,5);renderSteps();finish();
 antar()}};
