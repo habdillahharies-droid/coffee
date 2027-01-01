@@ -2,8 +2,13 @@
 // Env di Vercel: FONNTE_TOKEN (token device Fonnte), OWNER_WA (nomor penerima pesanan: pemilik/kasir/dapur,
 // boleh banyak nomor dipisah koma, mis. 6281234567890,6285234567890)
 const MENU = { 'Espresso': 22, 'Cafe Latte': 32, 'Kopi Susu Maroon': 30, 'V60 Mandailing': 35, 'Matcha Latte': 34, 'Teh Tarik': 24, 'Croissant Mentega': 28, 'Nasi Goreng Maroon': 38, 'Kentang Goreng': 25, 'Mie Goreng Maroon': 32, 'Mie Kuah Ayam': 30, 'Spaghetti Bolognese': 40, 'Spaghetti Aglio Olio': 36, 'Fettuccine Carbonara': 42, 'Penne Arrabbiata': 38, 'Paket Ngopi Pagi': 55, 'Paket Kenyang': 56, 'Paket Santai': 54, 'Kentang Keju': 30, 'Kentang Sosis': 33, 'Potato Wedges': 28, 'Es Teh Manis': 8, 'Es Jeruk': 15, 'Lemon Tea': 18, 'Air Mineral': 7, 'Paket Mie Segar': 37, 'Paket Pasta': 53, 'Paket Nyemil': 41, 'Paket Carbonara': 45 };
+const FOTO = {"Espresso": "espresso", "Cafe Latte": "lattee", "Kopi Susu Maroon": "kopsu", "V60 Mandailing": "v60", "Matcha Latte": "matcha", "Teh Tarik": "teh_tarik", "Croissant Mentega": "croissant", "Nasi Goreng Maroon": "nasgor", "Kentang Goreng": "kentang_goreng", "Mie Goreng Maroon": "mie_goreng", "Mie Kuah Ayam": "mie_kuah", "Spaghetti Bolognese": "bolognese", "Spaghetti Aglio Olio": "aglio", "Fettuccine Carbonara": "carbonara", "Penne Arrabbiata": "penne", "Kentang Keju": "kentang_keju", "Kentang Sosis": "kentang_sosis", "Potato Wedges": "wedges", "Es Teh Manis": "es_teh", "Es Jeruk": "es_jeruk", "Lemon Tea": "lemon_tea", "Air Mineral": "air_mineral", "Paket Ngopi Pagi": "lattee", "Paket Kenyang": "nasgor", "Paket Santai": "matcha", "Paket Mie Segar": "mie_goreng", "Paket Pasta": "bolognese", "Paket Nyemil": "kentang_keju", "Paket Carbonara": "carbonara"};
 const harga = (n) => MENU[n.split(' (')[0]] + (/\(Besar/.test(n) ? 6 : 0) + (n.includes('+telur') ? 5 : 0) + (n.includes('+keju') ? 5 : 0);
+// paket tambahan (sama dengan menu.js): hemat 10%
+[['Duo Segar','Es Jeruk+Lemon Tea'],['Duo Teh','Es Teh Manis+Teh Tarik'],['Duo Kopi','Cafe Latte+Kopi Susu Maroon'],['Kopi Hitam Berdua','Espresso+V60 Mandailing'],['Duo Creamy','Matcha Latte+Teh Tarik'],['Trio Nongkrong','Kopi Susu Maroon+Matcha Latte+Lemon Tea'],['Nasi Goreng Hemat','Nasi Goreng Maroon+Es Teh Manis'],['Mie Kuah Hangat','Mie Kuah Ayam+Teh Tarik'],['Aglio Segar','Spaghetti Aglio Olio+Es Jeruk'],['Penne Pedas','Penne Arrabbiata+Air Mineral'],['Wedges Latte','Potato Wedges+Cafe Latte'],['Sosis Ceria','Kentang Sosis+Es Jeruk'],['Sarapan Maroon','Croissant Mentega+Espresso'],['Makan Berdua','Nasi Goreng Maroon+Mie Goreng Maroon+Es Teh Manis+Es Jeruk'],['Pesta Pasta','Spaghetti Bolognese+Fettuccine Carbonara+Lemon Tea+Lemon Tea'],['Cemilan Rame','Kentang Goreng+Kentang Keju+Potato Wedges']]
+  .forEach(([n, d]) => { MENU['Paket ' + n] = Math.round(d.split('+').reduce((s, x) => s + MENU[x], 0) * 0.9); FOTO['Paket ' + n] = FOTO[d.split('+')[0]]; });
 const PPN = 0.1;
+const status = (paid) => /^Tunai/.test(paid) ? 'BELUM BAYAR (tunai, tagih di kasir)' : 'MENUNGGU CEK (cek uang masuk dulu)';
 const hits = new Map();
 
 const clean = (s, n = 60) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f*_~`]/g, ' ').trim().slice(0, n);
@@ -37,19 +42,19 @@ function build(b, r, toOwner) {
   const items = (Array.isArray(b.items) ? b.items : []).slice(0, 30).map((i) => ({ n: clean(i.n, 90), q: num(i.q, 1, 99, 1) })).filter((i) => MENU[i.n.split(' (')[0]]);
   if (!items.length) return null;
   const sub = items.reduce((s, i) => s + i.q * harga(i.n), 0);
-  m += toOwner ? '' : `Terima kasih, ${r.n}! ${/menunggu/.test(b.paid) ? 'Pesananmu sudah kami terima, silakan bayar di kasir.' : 'Pembayaranmu sudah kami terima.'}\n`;
+  m += toOwner ? '' : `Terima kasih, ${r.n}! ${/^Tunai/.test(b.paid) ? 'Pesananmu sudah kami terima, silakan bayar di kasir.' : 'Pesananmu sudah kami terima, pembayaran sedang kami cek.'}\n`;
   m += `\nNo. struk: ${clean(b.id, 20)}\nPembeli: ${r.n}\nNo. HP: ${r.w}\n${detail(r)}\n\n`;
   m += items.map((i) => `${i.q}x ${i.n} — ${rp(i.q * harga(i.n))}`).join('\n');
-  m += `\n\nSubtotal: ${rp(sub)}\nPajak 10%: ${rp(sub * PPN)}\n*Total: ${rp(sub * (1 + PPN))}*\nMetode bayar: ${clean(b.paid, 50)}\nWaktu: ${now}`;
+  m += `\n\nSubtotal: ${rp(sub)}\nPajak 10%: ${rp(sub * PPN)}\n*Total: ${rp(sub * (1 + PPN))}*\nMetode bayar: ${clean(b.paid, 50)}\n*Status: ${status(clean(b.paid, 50))}*\nWaktu: ${now}`;
   if (!toOwner) m += '\n\nPesananmu sedang diproses. Selamat menikmati!';
   return m;
 }
 
-async function send(token, target, message) {
+async function send(token, target, message, url) {
   const r = await fetch('https://api.fonnte.com/send', {
     method: 'POST',
     headers: { Authorization: token, 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: new URLSearchParams({ target, message, countryCode: '62' }).toString(),
+    body: new URLSearchParams(Object.assign({ target, message, countryCode: '62' }, url ? { url } : {})).toString(),
   });
   const j = await r.json().catch(() => ({}));
   return r.ok && j.status !== false;
@@ -63,7 +68,7 @@ module.exports = async (req, res) => {
   list.push(now); hits.set(ip, list);
 
   const token = process.env.FONNTE_TOKEN;
-  const owners = [...new Set(String(process.env.OWNER_WA || '').split(/[,;\s]+/).map(phone).filter(Boolean))].slice(0, 10);
+  const owners = [...new Set(String(process.env.OWNER_WA || '081511525876').split(/[,;\s]+/).map(phone).filter(Boolean))].slice(0, 10);
   if (!token || !owners.length) return res.status(500).json({ ok: false, error: 'Server belum dikonfigurasi' });
   let b = req.body; if (typeof b === 'string') { try { b = JSON.parse(b); } catch (e) { b = {}; } }
   b = b || {};
@@ -75,6 +80,14 @@ module.exports = async (req, res) => {
   if (!mOwner) return res.status(400).json({ ok: false, error: 'Pesanan kosong' });
   try {
     const [a, c] = await Promise.all([send(token, owners.join(','), mOwner), owners.includes(cust) ? true : send(token, cust, mCust)]);
+    // foto tiap menu ke pemilik (butuh paket Fonnte yang mendukung media)
+    const host = String(req.headers['x-forwarded-host'] || req.headers.host || '');
+    if (a && b.event === 'pesanan' && /^[\w.-]+$/.test(host)) {
+      await Promise.all((Array.isArray(b.items) ? b.items : []).slice(0, 10).map((i) => {
+        const n = clean(i.n, 90), f = FOTO[n.split(' (')[0]];
+        return f && send(token, owners.join(','), `${num(i.q, 1, 99, 1)}x ${n} (struk ${clean(b.id, 20)})`, `https://${host}/gambar/${f}.jpg`).catch(() => false);
+      }));
+    }
     return res.status(a || c ? 200 : 502).json({ ok: a || c, owner: a, customer: c });
   } catch (e) {
     return res.status(502).json({ ok: false, error: 'Gagal menghubungi layanan WhatsApp' });

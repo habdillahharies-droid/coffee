@@ -107,11 +107,11 @@ const IMG={'Espresso':'espresso','V60 Mandailing':'v60','Cafe Latte':'lattee','K
 const LEAF='<svg viewBox="0 0 200 260" fill="none" stroke="currentColor" stroke-width="6" aria-hidden="true"><path d="M100 250V40M100 70c-30-4-50-24-52-52 30 0 50 22 52 52zM100 70c30-4 50-24 52-52-30 0-50 22-52 52zM100 140c-36 0-58-20-62-48 36 0 58 20 62 48zM100 140c36 0 58-20 62-48-36 0-58 20-62 48z"/></svg>';
 let mcat='Semua';
 function s2(){if(st.paid){$('#flow').innerHTML=`<div class="box"><h3>Pesanan kamu</h3><p class="note" style="margin:0 0 10px">${resText(st.res)}</p>${lines()}<p class="note">Pesanan sudah dikirim sehingga tidak bisa diubah.</p></div>`;return}
-const r=st.res,cats=['Semua','Kopi','Non-kopi','Minuman','Makanan'],id=n=>'q-'+n.replace(/\W/g,'');
+const r=st.res,cats=['Semua','Paket','Kopi','Non-kopi','Minuman','Makanan'],id=n=>'q-'+n.replace(/\W/g,'');
 $('#flow').innerHTML=`<div class="mwrap"><div><h3 style="font:500 30px var(--serif);margin:0 0 6px">Pilih menu</h3><p class="note" style="margin:0 0 16px">${resText(r)} sudah dicatat. <span id="wast">${waTxt(st.wa)}</span></p>
 <div class="tabs" id="mt">${cats.map(c=>`<button class="tab" type="button" data-t="${c}" aria-pressed="${c===mcat}">${c}</button>`).join('')}</div>
 <div class="mgrid" id="mg"></div></div><aside class="box msum"><h3>Pesanan</h3><div id="ml"></div><div id="mt2"></div><button class="btn" id="nx" style="width:100%;margin-top:16px">Lanjut ke pembayaran</button></aside></div>`;
-const grid=()=>{$('#mg').innerHTML=ITEMS.filter(i=>!i.v&&(mcat==='Semua'||i.c===mcat)).map(i=>`<div class="card"><div class="ph">${IMG[i.n]?`<img src="${photo(i.n)}" alt="${i.n}" loading="lazy">`:LEAF}</div><div class="cb"><span class="tag">${i.c}</span><b>${i.n}</b><span class="d">${i.d}</span><div class="foot"><span class="price">${rp(i.p)}</span><div class="qty"><button type="button" data-n="${i.n}" data-d="-1" aria-label="Kurangi ${i.n}">−</button><span id="${id(i.n)}">${st.cart[i.n]||0}</span><button type="button" data-n="${i.n}" data-d="1" aria-label="Tambah ${i.n}">+</button></div></div></div></div>`).join('')};
+const grid=()=>{$('#mg').innerHTML=ITEMS.filter(i=>mcat==='Paket'?i.c==='Paket':!i.v&&(mcat==='Semua'||i.c===mcat)).map(i=>`<div class="card"><div class="ph">${IMG[i.n]?`<img src="${photo(i.n)}" alt="${i.n}" loading="lazy">`:LEAF}</div><div class="cb"><span class="tag">${i.c}</span><b>${i.n}</b><span class="d">${i.d}</span><div class="foot"><span class="price">${rp(i.p)}</span><div class="qty"><button type="button" data-n="${i.n}" data-d="-1" aria-label="Kurangi ${i.n}">−</button><span id="${id(i.n)}">${st.cart[i.n]||0}</span><button type="button" data-n="${i.n}" data-d="1" aria-label="Tambah ${i.n}">+</button></div></div></div></div>`).join('')};
 const sum=()=>{const t=sub(),rows=Object.entries(st.cart);
 $('#ml').innerHTML=rows.length?rows.map(([n,q])=>`<div class="tot"><span>${q}× ${n}</span><span>${rp(q*ITEMS.find(i=>i.n===n).p)}</span></div>`).join(''):'<p class="note">Belum ada menu dipilih.</p>';
 $('#mt2').innerHTML=t?`<div class="tot"><span>Subtotal</span><span>${rp(t)}</span></div><div class="tot"><span>Pajak 10%</span><span>${rp(t*PPN)}</span></div><div class="tot g"><span>Total</span><span>${rp(total())}</span></div>`:'';
@@ -152,7 +152,7 @@ else if(k==='qris')txt='QRIS';
 else{if(!/^08\d{8,11}$/.test($('#ph').value.replace(/\D/g,''))){ok=false;txt='Masukkan nomor HP yang valid (08xxxxxxxxxx).'}else txt=PAYS.find(p=>p[0]===k)[1]}
 if(!ok){m.textContent=txt;return}
 st.uang=k==='cash'?+$('#cash').value:0;st.kembali=st.uang?st.uang-Math.round(t*1000):0;m.className='msg';m.textContent='Memproses pembayaran…';$('#pb').disabled=true;
-setTimeout(()=>{st.paid=txt;st.id='RM-'+Date.now().toString().slice(-6);st.t0=st.at=Date.now();st.man=null;sendWA('pesanan','wa2');go(4)},1600)}}
+setTimeout(()=>{st.paid=txt;st.id='RM-'+Date.now().toString().slice(-6);st.t0=st.at=Date.now();st.man=null;sendWA('pesanan','wa2');go(4);notifBayar()},1600)}}
 const DUR=10;
 const gsrc=v=>'gambar/'+(v.includes('.')?v:v+'.jpg');
 const photo=n=>IMG[n]?gsrc(IMG[n]):'';
