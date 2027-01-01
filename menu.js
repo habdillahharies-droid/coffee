@@ -45,25 +45,8 @@ work.onclick = function (e) { var b = e.target.closest('[data-k]'); if (b) isi(b
 
 var dlg = document.createElement('dialog'); dlg.id = 'racik'; document.body.appendChild(dlg);
 var s;
-function jenis(n) { var i = find(n); if (i.c === 'Paket') return 'paket'; if (i.c !== 'Makanan') return 'minum'; return /Mie|Spaghetti|Fettuccine|Penne|Kentang|Wedges/.test(n) ? 'mie' : 'makan'; }
+function jenis(n) { var i = find(n); if (i.c === 'Paket') return 'paket'; if (i.c !== 'Makanan') return 'minum'; return 'makan'; }
 
-function gelas() {
-  var warna = /Jeruk/.test(s.n) ? '#f59a14' : /Lemon/.test(s.n) ? '#d9a21f' : /Air/.test(s.n) ? '#bfe6f7' : /Matcha/.test(s.n) ? '#8fae4f' : /Teh/.test(s.n) ? '#b9713a' : /Latte|Susu/.test(s.n) ? '#b98a5e' : '#4a2413';
-  var k = s.besar ? 1 : .8, es = '', gula = '', i;
-  for (i = 0; i < s.es; i++) es += '<rect class="jatuh" style="animation-delay:' + i * .07 + 's" x="' + (68 + (i % 3) * 23) + '" y="' + (82 + Math.floor(i / 3) * 24) + '" width="19" height="19" rx="4" fill="#dff4ff" fill-opacity=".75" stroke="#fff"/>';
-  for (i = 0; i < s.gula; i++) gula += '<rect class="jatuh" x="' + (66 + i * 14) + '" y="178" width="9" height="9" fill="#fff" style="animation-delay:' + i * .1 + 's"/>';
-  var uap = s.es ? '' : '<path class="uap" d="M80 45q-12-14 0-28M102 45q-12-14 0-28M124 45q-12-14 0-28" fill="none" stroke="#d8c6b4" stroke-width="3"/>';
-  return '<g style="transform:scale(' + k + ');transform-origin:100px 200px">' + uap + '<path class="tuang" d="M62 72h80l-10 122H72z" fill="' + warna + '"/>' + es + gula + '<path d="M55 55h94l-13 145H68z" fill="none" stroke="#f3e6d3" stroke-width="4"/></g>';
-}
-function piring() {
-  var k = s.besar ? 1 : .8, i;
-  var h = '<image class="putar" href="' + photo(s.n) + '" x="12" y="37" width="176" height="176" preserveAspectRatio="xMidYMid slice" style="clip-path:circle(50%)"/>';
-  h += '<path class="uap" d="M75 40q-12-14 0-28M100 40q-12-14 0-28M125 40q-12-14 0-28" fill="none" stroke="#d8c6b4" stroke-width="3"/>';
-  if (s.telur) h += '<g class="jatuh"><ellipse cx="78" cy="112" rx="20" ry="15" fill="#fff"/><circle cx="78" cy="112" r="7" fill="#f5b014"/></g>';
-  if (s.keju) for (i = 0; i < 12; i++) h += '<rect class="jatuh" style="animation-delay:' + i * .05 + 's" x="' + (80 + (i * 29) % 55) + '" y="' + (102 + (i * 17) % 40) + '" width="9" height="3" fill="#ffe27a"/>';
-  for (i = 0; i < s.pedas; i++) h += '<path class="jatuh" d="M' + (80 + i * 18) + ' 105q14 2 16 14-12-2-16-14z" fill="#e02b1f"/>';
-  return '<g style="transform:scale(' + k + ');transform-origin:100px 130px"><circle cx="100" cy="125" r="88" fill="#f7f0e6"/><circle cx="100" cy="125" r="70" fill="none" stroke="#d9a35a"/>' + h + '</g>';
-}
 var harga = function () { return find(s.n).p + (s.besar ? 6 : 0) + (s.telur ? 5 : 0) + (s.keju ? 5 : 0); };
 function atur(k, label, max) { return '<div class="atur"><span>' + label + '</span><button type="button" data-u="' + k + '" data-d="-1" aria-label="Kurangi ' + label + '">−</button><b>' + s[k] + '</b><button type="button" data-u="' + k + '" data-d="1" data-max="' + max + '" aria-label="Tambah ' + label + '">+</button></div>'; }
 function pilih(k, label, v) { return '<button type="button" class="tab" data-set="' + k + '" data-v="' + v + '" aria-pressed="' + (s[k] === v) + '">' + label + '</button>'; }
@@ -73,22 +56,25 @@ function render() {
     var p = PAKET.filter(function (x) { return x[0] === s.n; })[0];
     gambar = '<div class="isi">' + p[1].map(function (n, i) { return '<figure class="jatuh" style="animation-delay:' + i * .25 + 's"><img src="' + pic(n) + '" alt=""><figcaption>' + n + '</figcaption></figure>'; }).join('') + '</div>';
   } else {
-    gambar = '<svg viewBox="0 0 200 220" role="img" aria-label="Pratinjau ' + s.n + '">' + (j === 'minum' ? gelas() : piring()) + '</svg>';
+    gambar = '<div class="sajian"></div>';
     o = '<div class="tabs">' + pilih('besar', 'Kecil', false) + pilih('besar', 'Besar +' + rp(6), true) + '</div>';
     if (j === 'minum') {
+      o += '<div class="tabs">' + pilih('panas', /Air/.test(s.n) ? 'Biasa' : 'Panas', true) + pilih('panas', 'Dingin', false) + '</div>';
       if (find(s.n).c === 'Kopi') o += '<div class="tabs"><button type="button" class="tab" data-manis="0" aria-pressed="' + !s.gula + '">Tidak manis</button><button type="button" class="tab" data-manis="1" aria-pressed="' + !!s.gula + '">Manis</button></div>';
-      o += atur('es', 'Es batu', 6) + (/Air/.test(s.n) ? '' : atur('gula', 'Sendok gula', 5));
+      o += (s.panas ? '' : atur('es', 'Es batu', 6)) + (/Air/.test(s.n) ? '' : atur('gula', 'Sendok gula', 5));
     } else {
       o += atur('pedas', 'Level pedas', 3) + '<div class="tabs">' + pilih('telur', s.telur ? 'Telur ✓' : 'Tambah telur', !s.telur) + pilih('keju', s.keju ? 'Keju ✓' : 'Tambah keju', !s.keju) + '</div>';
     }
   }
   dlg.innerHTML = '<button type="button" class="tutup" data-tutup aria-label="Tutup">×</button><h3>' + s.n + '</h3><p>' + find(s.n).d + '</p>' + gambar + o + '<button type="button" class="btn" data-pesan>Tambah ke pesanan, ' + rp(harga()) + '</button><p class="msg" role="status"></p>';
+  var el = dlg.querySelector('.sajian');
+  if (el) { s.jenis = j; s.bawa = !!(st.res && st.res.mode === 'take'); Sajian.pasang(el, s); }
 }
-function buka(n) { s = {n:n,besar:false,es:/V60|Espresso/.test(n) ? 0 : 3,gula:/Air/.test(n) ? 0 : 1,pedas:0,telur:false,keju:false}; render(); dlg.showModal(); }
+function buka(n) { s = {n:n,besar:false,t0:0,panas:/V60|Espresso/.test(n),es:3,gula:/Air/.test(n) ? 0 : 1,pedas:0,telur:false,keju:false}; render(); dlg.showModal(); }
 function namaPesanan() {
   var j = jenis(s.n); if (j === 'paket') return s.n;
   var a = [s.besar ? 'Besar' : 'Kecil'];
-  if (j === 'minum') a.push('es ' + s.es, 'gula ' + s.gula);
+  if (j === 'minum') a.push(s.panas ? (/Air/.test(s.n) ? 'Biasa' : 'Panas') : 'Dingin, es ' + s.es, 'gula ' + s.gula);
   else { if (s.pedas) a.push('pedas ' + s.pedas); if (s.telur) a.push('+telur'); if (s.keju) a.push('+keju'); }
   return s.n + ' (' + a.join(', ') + ')';
 }
@@ -96,6 +82,18 @@ document.addEventListener('click', function (e) {
   var b = e.target.closest('[data-buka]'); if (b) return buka(b.dataset.buka);
   var ph = e.target.closest('.mgrid .ph'); if (ph) buka(ph.parentElement.querySelector('b').textContent);
 });
+/* tombol + di daftar menu membuka pilihan ukuran dan panas/dingin */
+var punya = function (n) { return Object.keys(st.cart).filter(function (k) { return k === n || k.indexOf(n + ' (') === 0; }); };
+function hitungKartu() { document.querySelectorAll('#mg [data-d="1"]').forEach(function (b) { var v = String(punya(b.dataset.n).reduce(function (a, k) { return a + st.cart[k]; }, 0)), el = b.previousElementSibling; if (el.textContent !== v) el.textContent = v; }); }
+window.addEventListener('click', function (e) {
+  var b = e.target.closest && e.target.closest('#mg [data-d]'); if (!b) return;
+  e.stopImmediatePropagation();
+  if (b.dataset.d === '1') return buka(b.dataset.n);
+  var k = punya(b.dataset.n).pop(); if (!k) return;
+  if (!--st.cart[k]) delete st.cart[k];
+  s2(); hitungKartu();
+}, true);
+new MutationObserver(function () { if (document.getElementById('mg')) hitungKartu(); }).observe(document.getElementById('flow'), {childList:true, subtree:true});
 dlg.onclick = function (e) {
   var b = e.target.closest('button'); if (!b) return;
   if (b.hasAttribute('data-tutup')) return dlg.close();
@@ -108,7 +106,7 @@ dlg.onclick = function (e) {
     var n = namaPesanan();
     if (!find(n)) { var d = find(s.n); ITEMS.push({n:n,d:d.d,p:harga(),c:d.c,v:true}); IMG[n] = IMG[s.n]; }
     st.cart[n] = (st.cart[n] || 0) + 1;
-    if (st.step === 2) s2(); else if (st.step === 3) s3();
+    if (st.step === 2) { s2(); hitungKartu(); } else if (st.step === 3) s3();
     m.innerHTML = 'Masuk pesanan. <a href="#pesan" data-tutup-link>Lanjut ke pemesanan</a>';
     m.firstElementChild.onclick = function () { dlg.close(); };
     return;
