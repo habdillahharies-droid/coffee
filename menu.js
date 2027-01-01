@@ -19,6 +19,14 @@ var PAKET = [['Paket Ngopi Pagi',['Cafe Latte','Croissant Mentega'],55],
 ['Paket Pasta',['Spaghetti Bolognese','Lemon Tea'],53],
 ['Paket Nyemil',['Kentang Keju','Es Jeruk'],41],
 ['Paket Carbonara',['Fettuccine Carbonara','Air Mineral'],45]];
+/* paket tambahan: harga = jumlah harga satuan, hemat 10% */
+[['Duo Segar',['Es Jeruk','Lemon Tea']],['Duo Teh',['Es Teh Manis','Teh Tarik']],['Duo Kopi',['Cafe Latte','Kopi Susu Maroon']],
+['Kopi Hitam Berdua',['Espresso','V60 Mandailing']],['Duo Creamy',['Matcha Latte','Teh Tarik']],['Trio Nongkrong',['Kopi Susu Maroon','Matcha Latte','Lemon Tea']],
+['Nasi Goreng Hemat',['Nasi Goreng Maroon','Es Teh Manis']],['Mie Kuah Hangat',['Mie Kuah Ayam','Teh Tarik']],['Aglio Segar',['Spaghetti Aglio Olio','Es Jeruk']],
+['Penne Pedas',['Penne Arrabbiata','Air Mineral']],['Wedges Latte',['Potato Wedges','Cafe Latte']],['Sosis Ceria',['Kentang Sosis','Es Jeruk']],
+['Sarapan Maroon',['Croissant Mentega','Espresso']],['Makan Berdua',['Nasi Goreng Maroon','Mie Goreng Maroon','Es Teh Manis','Es Jeruk']],
+['Pesta Pasta',['Spaghetti Bolognese','Fettuccine Carbonara','Lemon Tea','Lemon Tea']],['Cemilan Rame',['Kentang Goreng','Kentang Keju','Potato Wedges']]
+].forEach(function (p) { var j = p[1].reduce(function (a, n) { return a + ITEMS.find(function (i) { return i.n === n; }).p; }, 0); PAKET.push(['Paket ' + p[0], p[1], Math.round(j * .9)]); });
 PAKET.forEach(function (p) { ITEMS.push({n:p[0],d:p[1].join(' + '),p:p[2],c:'Paket',v:true}); IMG[p[0]] = IMG[p[1][0]]; });
 var WD = {'Espresso':'espresso','Cafe Latte':'kopi_latte','Kopi Susu Maroon':'kopi_susu','V60 Mandailing':'v60','Matcha Latte':'matcha','Teh Tarik':'teh_tarik','Croissant Mentega':'croissant','Nasi Goreng Maroon':'nasi'};
 ['Mie Goreng Maroon','Mie Kuah Ayam','Spaghetti Bolognese','Spaghetti Aglio Olio','Fettuccine Carbonara','Penne Arrabbiata'].forEach(function (n) { WD[n] = 'box_mie'; });
@@ -66,11 +74,11 @@ function render() {
       o += atur('pedas', 'Level pedas', 3) + '<div class="tabs">' + pilih('telur', s.telur ? 'Telur ✓' : 'Tambah telur', !s.telur) + pilih('keju', s.keju ? 'Keju ✓' : 'Tambah keju', !s.keju) + '</div>';
     }
   }
-  dlg.innerHTML = '<button type="button" class="tutup" data-tutup aria-label="Tutup">×</button><h3>' + s.n + '</h3><p>' + find(s.n).d + '</p>' + gambar + o + '<button type="button" class="btn" data-pesan>Tambah ke pesanan, ' + rp(harga()) + '</button><p class="msg" role="status"></p>';
+  dlg.innerHTML = '<button type="button" class="tutup" data-tutup aria-label="Tutup">×</button><h3>' + s.n + '</h3><p>' + find(s.n).d + '</p>' + gambar + o + (s.coba ? '' : '<button type="button" class="btn" data-pesan>Tambah ke pesanan, ' + rp(harga()) + '</button><p class="msg" role="status"></p>');
   var el = dlg.querySelector('.sajian');
   if (el) { s.jenis = j; s.bawa = !!(st.res && st.res.mode === 'take'); Sajian.pasang(el, s); }
 }
-function buka(n) { s = {n:n,besar:false,t0:0,panas:/V60|Espresso/.test(n),es:3,gula:/Air/.test(n) ? 0 : 1,pedas:0,telur:false,keju:false}; render(); dlg.showModal(); }
+function buka(n, coba) { s = {coba:!!coba,n:n,besar:false,t0:0,panas:/V60|Espresso/.test(n),es:3,gula:/Air/.test(n) ? 0 : 1,pedas:0,telur:false,keju:false}; render(); dlg.showModal(); }
 function namaPesanan() {
   var j = jenis(s.n); if (j === 'paket') return s.n;
   var a = [s.besar ? 'Besar' : 'Kecil'];
@@ -79,7 +87,7 @@ function namaPesanan() {
   return s.n + ' (' + a.join(', ') + ')';
 }
 document.addEventListener('click', function (e) {
-  var b = e.target.closest('[data-buka]'); if (b) return buka(b.dataset.buka);
+  var b = e.target.closest('[data-buka]'); if (b) { var intip = !!(b.closest('#panel') && work.querySelector('[data-k="intip"][aria-pressed="true"]')); return buka(b.dataset.buka, intip); }
   var ph = e.target.closest('.mgrid .ph'); if (ph) buka(ph.parentElement.querySelector('b').textContent);
 });
 /* tombol + di daftar menu membuka pilihan ukuran dan panas/dingin */
